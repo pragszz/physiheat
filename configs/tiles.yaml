@@ -1,0 +1,37 @@
+# DRAFT tile list, suggested by Claude on 22 Nov 2026. NOT YET VERIFIED.
+# Coordinates are approximate (from memory, not read off a map). Before relying on a tile:
+#   1. check the centre on Google Maps / satellite view (right-click > copy coordinates),
+#   2. export it with scripts/02 and look at the building + canopy layers,
+#   3. set verified: true.
+# Each tile is 1 km x 1 km around (lat, lon). Centres are >= ~1.3 km apart so tiles do not overlap.
+# Avoid the Delhi Ridge (AGENTS.md §8 trap 5: flat-ground assumption).
+# Types: dense_lowrise | planned_green | commercial | highrise
+
+tiles:
+  # --- urban village / dense low-rise ---
+  - {name: shahpur_jat,      lat: 28.549, lon: 77.217, type: dense_lowrise, verified: false}
+  - {name: hauz_rani,        lat: 28.533, lon: 77.208, type: dense_lowrise, verified: false}
+  - {name: govindpuri,       lat: 28.535, lon: 77.262, type: dense_lowrise, verified: false}
+  - {name: seelampur,        lat: 28.668, lon: 77.272, type: dense_lowrise, verified: false}
+  - {name: jahangirpuri,     lat: 28.728, lon: 77.168, type: dense_lowrise, verified: false}
+
+  # --- tree-lined planned colony ---
+  - {name: golf_links,       lat: 28.600, lon: 77.232, type: planned_green, verified: false}
+  - {name: greater_kailash1, lat: 28.548, lon: 77.236, type: planned_green, verified: false}
+  - {name: jangpura_ext,     lat: 28.583, lon: 77.245, type: planned_green, verified: false}
+  - {name: punjabi_bagh,     lat: 28.668, lon: 77.130, type: planned_green, verified: false}
+  - {name: model_town,       lat: 28.716, lon: 77.192, type: planned_green, verified: false}  # check distance from North Ridge
+
+  # --- commercial core ---
+  - {name: connaught_place,  lat: 28.632, lon: 77.219, type: commercial,    verified: false}  # from AGENTS.md
+  - {name: chandni_chowk,    lat: 28.656, lon: 77.230, type: commercial,    verified: false}  # also very dense low-rise
+  - {name: nehru_place,      lat: 28.549, lon: 77.252, type: commercial,    verified: false}
+  - {name: lajpat_nagar,     lat: 28.568, lon: 77.240, type: commercial,    verified: false}
+  - {name: rajouri_garden,   lat: 28.647, lon: 77.121, type: commercial,    verified: false}
+
+  # --- newer mid/high-rise ---
+  - {name: dwarka_sec10,     lat: 28.581, lon: 77.058, type: highrise,      verified: false}
+  - {name: dwarka_sec22,     lat: 28.563, lon: 77.040, type: highrise,      verified: false}
+  - {name: patparganj,       lat: 28.629, lon: 77.309, type: highrise,      verified: false}  # IP Extension group housing
+  - {name: kidwai_nagar_east, lat: 28.574, lon: 77.211, type: highrise,     verified: false}  # redeveloped govt housing
+  - {name: gurgaon_cybercity, lat: 28.495, lon: 77.089, type: highrise,     verified: false}  # outside Delhi NCT (Haryana): team decision

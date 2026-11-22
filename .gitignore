@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.pytest_cache/
+data/
+outputs/
+*.nc
+*.tif
+*.tiff
+*.pt
+.env
+.cdsapirc
+*-key.json
+*credentials*.json

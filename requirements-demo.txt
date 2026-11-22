@@ -1,0 +1,8 @@
+solweig==0.1.0b104
+numpy
+pandas
+xarray
+netCDF4
+rasterio
+matplotlib
+pytest

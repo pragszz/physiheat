@@ -83,7 +83,7 @@ Platform notes: `solweig` ships wheels for Linux (x86-64, ARM64), macOS Apple Si
 |---|---|---|---|
 | Building heights | Google Open Buildings 2.5D Temporal, `GOOGLE/Research/open-buildings-temporal/v1` | Earth Engine (`scripts/02`) | Bands `building_height` (m above terrain, 0–100), `building_presence` (uncalibrated confidence, threshold only), `building_fractional_count`. Annual 2016–2023. Effective resolution 4 m (stored at 0.5 m). CC-BY 4.0 or ODbL. |
 | Tree canopy height | Meta/WRI High Resolution Canopy Height Maps v1, `projects/meta-forest-monitoring-okw37/assets/CanopyHeight` | Earth Engine (`scripts/02`), or AWS `s3://dataforgood-fb-data/forests/v1/alsgedi_global_v6_float/` (no account) | 1 m, height above ground, single snapshot, ~2.8 m MAE claimed. A v2 (DINOv3) exists on AWS under `forests/v2/`. CC-BY 4.0. |
-| Weather | ERA5 hourly single levels, `reanalysis-era5-single-levels` | Copernicus CDS API (`scripts/03`), free account + licence acceptance | ~0.25° grid, UTC. Use one Delhi point per run. |
+| Weather | ERA5 hourly single levels, `reanalysis-era5-single-levels` | Copernicus CDS API (`scripts/03`), free account + licence acceptance | ~0.25° grid, UTC. Use one Delhi point per run. Download all of Apr–Jun (one request per month). `scripts/03` also derives wind direction (from u10/v10) and rain (`total_precipitation`), which the Schrodi baseline takes as inputs. |
 | City context | HiTIC-India, doi:10.5281/zenodo.18510626 | Manual download | Monthly means, 1 km, EPSG:4326, NetCDF. Units not stated on the record: read `attrs`. Use `HI` (and maybe `SWBGT`) only. |
 | Population (cool centres) | WorldPop | worldpop.org | Optional, phase 6. |
 | Street network, POIs (cool centres) | OpenStreetMap | osmnx / Overpass | Optional, phase 6. |
@@ -98,7 +98,7 @@ Credentials (Earth Engine project ID, `~/.cdsapirc`) are provided by the humans.
 All models are trained and evaluated on **the same Delhi SOLWEIG dataset and the same splits**. Never compare our Delhi numbers with numbers reported for Freiburg or Philadelphia.
 
 1. **Classical baseline: per-pixel LightGBM.** Features per pixel: building height, canopy height, sky view factor(s), wall height/aspect (from SOLWEIG preprocessing cache), shadow at that hour, sun altitude/azimuth, Ta, RH, global radiation, wind. Target: Tmrt (and UTCI).
-2. **Paper baseline (primary): Schrodi et al., "Climate-sensitive Urban Planning through Optimization of Tree Placements", NeurIPS 2023.** Code: https://github.com/lmb-freiburg/tree-planting (MIT; `train_tmrt.py`). No data or weights released, so retrain their Tmrt U-Net on our data with their input set (building/vegetation DSMs, DEM, land cover, wall aspect/height, SVF maps + meteorology and sun angles). Reported: 1.93 K L1 vs SOLWEIG in Freiburg, 1 m pixels, 500 m tiles.
+2. **Paper baseline (primary): Schrodi et al., "Climate-sensitive Urban Planning through Optimization of Tree Placements", NeurIPS 2023.** Code: https://github.com/lmb-freiburg/tree-planting (MIT; `train_tmrt.py`). No data or weights released, so retrain their Tmrt U-Net on our data with their input set, as read from their code (`utilities.py`, `train_tmrt.py --without_aveg`, 16 spatial channels): spatial = DEM (`r.DEM`, all zeros for us under the flat-ground assumption), ground+building DSM (`r.DSM.GB`), vegetation DSM (`r.DSM.V`), wall height (`r.WH`), wall aspect (`r.WA`) and SVF maps; temporal = `Ta, Wind, Wd, Kdown, rain, RH, press, ElevationAngle, AzimuthAngle`. There is **no land-cover channel**, so no land-cover dataset is needed. `Wd` and `rain` come from `scripts/03`; sun angles from SOLWEIG/pvlib. Their split was 56 train / 13 test tiles of 500 m. Reported: 1.93 K L1 vs SOLWEIG in Freiburg, 1 m pixels, 500 m tiles.
 3. **Paper baseline (secondary / transfer test): Briegel et al. 2023 (Urban Climate 47, U-Net SOLWEIG emulator, 2.4 K MAE) and HTC-NN (GMD 2024).** HTC-NN code: doi:10.5281/zenodo.7974472; data: doi:10.5281/zenodo.7974307. Optional experiment: zero-shot Freiburg-trained model on Delhi vs Delhi-trained.
 4. **Cited, not reproduced: GSM-UTCI (arXiv 2507.23000, 2025).** FiLM-conditioned model of SOLWEIG UTCI at 1 m, R² 0.915, MAE 0.41 °C, Philadelphia. No code found. We borrow the FiLM idea.
 5. **Ours: physics-guided U-Net.**
@@ -111,7 +111,7 @@ All models are trained and evaluated on **the same Delhi SOLWEIG dataset and the
 
 ## 5. Evaluation protocol
 
-- **Splits (save to `configs/splits.yaml`, reuse everywhere):** hold out whole tiles (spatial generalisation) and whole days (temporal). Minimum: train on ~6 tiles, test on ~2 tiles of different neighbourhood types; hold out ≥ 1 hot day.
+- **Splits (save to `configs/splits.yaml`, reuse everywhere):** hold out whole tiles (spatial generalisation) and whole days (temporal). Target: 16–24 tiles (4–6 per neighbourhood type), with ≥ 1 test tile per type (~4–6 test tiles); 20–30 simulated days spread across Apr–Jun, with the 3 hottest held out as test days. The labels are cheap to generate, so the limit is diversity, not volume: each simulated day contributes only ~12 weather states, and with 3–5 days in total the FiLM weather branch would just learn the hour of day.
 - **Never** split random pixels or random patches from the same tile/day into train and test.
 - **Metrics:** MAE and RMSE in °C for Tmrt and UTCI; also by hour, by sunlit vs shaded pixels, and by neighbourhood type. R² secondary.
 - **Intervention metric (key result):** for a held-out tile, error of predicted ΔTmrt / ΔUTCI (scenario − baseline) vs SOLWEIG's Δ, inside and around the new canopy.
@@ -184,9 +184,9 @@ Conventions:
 |---|---|---|---|
 | 0 | any | Installation demo (§0) | `SMOKE TEST PASSED` and pytest green |
 | 1 | Neeti / Soham | Accounts: Earth Engine (project ID), CDS token + ERA5 licence; download HiTIC `HI` file | `scripts/01` prints dims/units; `*_delhi.nc` saved |
-| 1 | Soham | `configs/tiles.yaml` with ~8 tiles across 4 neighbourhood types; export DSM/CDSM with `scripts/02`; visual check of building threshold and canopy | 8 aligned tile pairs in `data/raw/tiles/`, same shape/CRS/transform (assert it) |
-| 1 | Pragya | ERA5 for the hot season (Apr–Jun of a recent year) with `scripts/03`; pick 3–5 hottest days | CSV in `data/processed/`, hottest days listed |
-| 2 | Pragya | Batch SOLWEIG: tiles × days × hours 07–18 × canopy variants (baseline + ~10 tree variants per tile); shade assertion in every run | Outputs on disk, run log with timings, sample figure per tile |
+| 1 | Soham | `configs/tiles.yaml` with 16–24 tiles (4–6 per neighbourhood type); export DSM/CDSM with `scripts/02`; visual check of building threshold and canopy | All tile pairs in `data/raw/tiles/`, same shape/CRS/transform (assert it) |
+| 1 | Pragya | ERA5 for the hot season (Apr–Jun of a recent year) with `scripts/03`; pick 20–30 days spread across daily max Ta and daily radiation (include hazy/dusty low-radiation days); hold out the 3 hottest | CSV in `data/processed/` (incl. `wd`, `rain`), chosen days and held-out days listed in `configs/splits.yaml` |
+| 2 | Pragya | Batch SOLWEIG: tiles × hours 07–18 × (baseline canopy on all chosen days + ~10 tree variants on a subset of ~5 days incl. test days); shade assertion in every run. Budget at ~8 s per tile-day: 24 tiles × 25 days ≈ 1.3 h baseline + 24 × 10 × 5 ≈ 2.7 h variants; measure on your machine first and ask before a > 30 min batch (§10) | Outputs on disk, run log with timings, sample figure per tile |
 | 2 | Neeti | Dataset builder: aligned input stacks + labels, patching (e.g. 128–256 px) without crossing split boundaries; `configs/splits.yaml` | Dataloader smoke test passes; shapes and value ranges printed |
 | 3 | Neeti | LightGBM baseline | Metrics JSON + predictions on test split |
 | 3 | Neeti | Schrodi U-Net retrained on our data (adapt their code, keep architecture) | Same metrics on same split |
@@ -196,7 +196,7 @@ Conventions:
 | 6 | Soham | Streamlit app: Overview, Heat map, Model comparison, Tree scenario, Data & limitations (+ cool centres) | `streamlit run app/app.py` works from saved outputs only |
 | 7 | all | README, report sections, final review (leakage, CRS, units, masks, metrics) | Checklist below all ticked |
 
-Final checklist: splits documented and reused; building pixels masked in metrics; normalisation fit on train only; all rasters checked for identical CRS/transform/shape; units in every figure; limitations section written (§8 items 5–7, HiTIC caveats, canopy/building data are model estimates); dashboard disclaimer present.
+Final checklist: splits documented and reused; building pixels masked in metrics; normalisation fit on train only; all rasters checked for identical CRS/transform/shape; units in every figure; limitations section written (§8 items 5–7, HiTIC caveats, canopy/building data are model estimates, labels are SOLWEIG simulations not measurements, so models are emulators of SOLWEIG and inherit its errors); dashboard disclaimer present.
 
 ---
 
@@ -211,7 +211,7 @@ Final checklist: splits documented and reused; building pixels masked in metrics
 
 ## Appendix A: files for the installation demo and data pipeline (tested)
 
-These were run on 22 Nov 2026 in a fresh Python 3.13 environment: the smoke test and unit test pass; `scripts/03` and `scripts/04` were tested end to end on fake data shaped like real ERA5 files and real tiles. `scripts/01` and `scripts/02` are syntax-checked only (they need the real HiTIC file and Earth Engine credentials).
+These were run on 22 Nov 2026 in a fresh Python 3.13 environment: the smoke test and unit test pass; `scripts/03` and `scripts/04` were tested end to end on fake data shaped like real ERA5 files and real tiles. `scripts/01` and `scripts/02` are syntax-checked only (they need the real HiTIC file and Earth Engine credentials). Updated 22 Nov 2026: `scripts/03` now downloads Apr–Jun, adds `wd` and `rain`, and can read a zipped CDS download; the unit test covers the new columns. The real CDS download is still untested.
 
 ### `requirements-demo.txt`
 
@@ -405,13 +405,32 @@ delhi.to_netcdf(path.replace(".nc", "_delhi.nc"))   # a few MB, safe to share
 
 ```python
 """Export aligned building-height and canopy-height rasters for one tile.
-One-time setup: pip install earthengine-api requests ; earthengine authenticate
+One-time setup: pip install earthengine-api requests
+  Sign-in, either:
+  - service account (preferred; `earthengine authenticate` was blocked by Google for us):
+    put its JSON key at ~/.config/physiheat/ee-key.json, or point EE_KEY_FILE at it.
+    Keep the key OUTSIDE the repo and never commit or share it.
+  - or personal login: earthengine authenticate
 Usage: python 02_gee_export_tile.py <tile_name> <lat> <lon>
 """
-import sys, ee, requests
+import json, os, sys
+from pathlib import Path
+import ee, requests
+
+PROJECT = "physiheat"                 # the Cloud project registered for Earth Engine
+
+
+def init_ee():
+    key = Path(os.environ.get("EE_KEY_FILE", Path.home() / ".config" / "physiheat" / "ee-key.json"))
+    if key.is_file():
+        email = json.loads(key.read_text())["client_email"]
+        ee.Initialize(ee.ServiceAccountCredentials(email, str(key)), project=PROJECT)
+    else:
+        ee.Initialize(project=PROJECT)
+
 
 name, lat, lon = sys.argv[1], float(sys.argv[2]), float(sys.argv[3])
-ee.Initialize(project="YOUR_GCP_PROJECT_ID")    # the Cloud project you registered for Earth Engine
+init_ee()
 
 CRS, SCALE, HALF = "EPSG:32643", 2, 500          # UTM 43N, 2 m pixels, 1 km x 1 km tile
 region = ee.Geometry.Point([lon, lat]).buffer(HALF).bounds(1, ee.Projection(CRS))
@@ -446,23 +465,45 @@ One-time setup: pip install cdsapi xarray netCDF4 pandas
     key: <YOUR-PERSONAL-ACCESS-TOKEN>
   and accept the ERA5 licence once on the dataset web page.
 """
+import zipfile
 import numpy as np, pandas as pd, xarray as xr
 
-def download(year=2024, month=5, out="data/raw/era5_delhi_2024_05.nc"):
+YEAR, MONTHS = 2024, (4, 5, 6)                   # hot season: April-June
+CSV = f"data/processed/era5_delhi_{YEAR}_amj.csv"
+
+def download(year=YEAR, month=5, out=None):
     import cdsapi
+    out = out or f"data/raw/era5_delhi_{year}_{month:02d}.nc"
     cdsapi.Client().retrieve("reanalysis-era5-single-levels", {
         "product_type": ["reanalysis"],
         "variable": ["2m_temperature", "2m_dewpoint_temperature", "10m_u_component_of_wind",
-                     "10m_v_component_of_wind", "surface_solar_radiation_downwards", "surface_pressure"],
+                     "10m_v_component_of_wind", "surface_solar_radiation_downwards", "surface_pressure",
+                     "total_precipitation"],      # 'rain' input of the Schrodi baseline
         "year": [str(year)], "month": [f"{month:02d}"],
         "day": [f"{d:02d}" for d in range(1, 32)],
         "time": [f"{h:02d}:00" for h in range(24)],
         "area": [28.75, 77.0, 28.50, 77.375],    # N, W, S, E around central Delhi
         "data_format": "netcdf", "download_format": "unarchived",
     }, out)
+    return out
+
+def open_era5(path):
+    """New CDS may return a zip of per-stepType NetCDFs (instant vs accumulated) when
+    variables of both kinds are requested, even with 'unarchived'. Merge them if so."""
+    if zipfile.is_zipfile(path):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp, zipfile.ZipFile(path) as z:
+            names = [n for n in z.namelist() if n.endswith(".nc")]
+            z.extractall(tmp, members=names)                 # netCDF4 needs real file paths
+            parts = []
+            for n in names:
+                with xr.open_dataset(f"{tmp}/{n}") as d:
+                    parts.append(d.load())
+            return xr.merge(parts, compat="override")
+    return xr.open_dataset(path)
 
 def to_table(path, lat=28.61, lon=77.21):
-    ds = xr.open_dataset(path)
+    ds = open_era5(path)
     tname = "valid_time" if "valid_time" in ds.coords else "time"
     p = ds.sel(latitude=lat, longitude=lon, method="nearest")
     t = p["t2m"].values - 273.15
@@ -474,17 +515,22 @@ def to_table(path, lat=28.61, lon=77.21):
         "time_ist": pd.to_datetime(p[tname].values) + pd.Timedelta(hours=5),
         "ta": t, "rh": np.clip(rh, 0, 100),
         "ws": np.hypot(p["u10"].values, p["v10"].values),
+        # meteorological convention: direction the wind blows FROM, degrees clockwise from north
+        "wd": np.degrees(np.arctan2(-p["u10"].values, -p["v10"].values)) % 360,
         "global_rad": np.clip(p["ssrd"].values / 3600.0, 0, None),  # J/m2 per hour -> mean W/m2 over that hour
+        "rain": np.clip(p["tp"].values * 1000.0, 0, None),           # m over the hour ending valid_time -> mm/h
         "pressure": p["sp"].values / 100.0,                          # Pa -> hPa
     })
     return df
 
 if __name__ == "__main__":
-    download()
-    df = to_table("data/raw/era5_delhi_2024_05.nc")
-    df.to_csv("data/processed/era5_delhi_2024_05.csv", index=False)
-    daily_max = df.set_index("time_ist")["ta"].resample("D").max()
-    print("hottest days:\n", daily_max.sort_values(ascending=False).head(5))
+    df = pd.concat([to_table(download(YEAR, m)) for m in MONTHS], ignore_index=True)
+    df.to_csv(CSV, index=False)
+    daily = df.set_index("time_ist").resample("D").agg({"ta": "max", "global_rad": "sum", "rain": "sum"})
+    daily.columns = ["ta_max_C", "rad_Wh_m2", "rain_mm"]
+    print("hottest days:\n", daily.sort_values("ta_max_C", ascending=False).head(10))
+    print("dullest days (hazy/cloudy, useful for weather variety):\n", daily.sort_values("rad_Wh_m2").head(10))
+    print("pick ~20-30 days spread across ta_max and rad_Wh_m2; keep the hottest 3 as held-out test days")
 ```
 
 ### `scripts/04_run_solweig_tile.py`
@@ -503,7 +549,7 @@ surface = solweig.SurfaceData.prepare(
     dsm_relative=False,          # flat-ground assumption: DSM = building height, ground = 0 m
     cdsm_relative=True,          # canopy rasters are height above ground; False silently disables tree shade
 )
-df = pd.read_csv("data/processed/era5_delhi_2024_05.csv", parse_dates=["time_ist"])
+df = pd.read_csv("data/processed/era5_delhi_2024_amj.csv", parse_dates=["time_ist"])
 df = df[(df.time_ist.dt.strftime("%Y-%m-%d") == day) & df.time_ist.dt.hour.between(7, 18)]
 weather = [solweig.Weather(datetime=r.time_ist.to_pydatetime(), ta=r.ta, rh=r.rh,
                            global_rad=r.global_rad, ws=r.ws, pressure=r.pressure)
@@ -538,7 +584,8 @@ def make_fake(path):
     ssrd = np.zeros(24); ssrd[8] = 900 * 3600                           # 900 W/m2 during the hour ending 08:00 UTC
     xr.Dataset({"t2m": grid(np.full(24, 313.15)), "d2m": grid(np.full(24, 283.15)),
                 "u10": grid(np.full(24, 3.0)), "v10": grid(np.full(24, 4.0)),
-                "ssrd": grid(ssrd), "sp": grid(np.full(24, 97500.0))},
+                "ssrd": grid(ssrd), "sp": grid(np.full(24, 97500.0)),
+                "tp": grid(np.full(24, 0.002))},                                 # 2 mm in each hour
                coords={"valid_time": t, "latitude": lat, "longitude": lon}).to_netcdf(path)
 
 
@@ -553,6 +600,8 @@ def test_to_table(tmp_path):
     assert abs(row.global_rad - 900) < 1e-6                              # J/m2 per hour -> W/m2
     assert abs(df.ta.iloc[0] - 40.0) < 1e-6                              # K -> degC
     assert abs(df.ws.iloc[0] - 5.0) < 1e-6                               # hypot(3, 4)
+    assert abs(df.wd.iloc[0] - 216.87) < 0.01                            # wind toward NE comes FROM the SW
+    assert abs(df.rain.iloc[0] - 2.0) < 1e-6                             # m -> mm
     assert abs(df.pressure.iloc[0] - 975.0) < 1e-6                       # Pa -> hPa
     assert 15 < df.rh.iloc[0] < 30                                        # 40 C air, 10 C dewpoint ~ 16-17 %
 ```
@@ -562,7 +611,7 @@ Typical real-data run once credentials exist:
 ```bash
 python scripts/01_hitic_inspect.py data/raw/hitic_india/HI_monthly_mean_2003_2020.nc
 python scripts/02_gee_export_tile.py cp 28.632 77.219      # one tile; repeat per tile in configs/tiles.yaml
-python scripts/03_era5_weather.py                          # edit year/month in download() first
+python scripts/03_era5_weather.py                          # edit YEAR / MONTHS at the top first (3 CDS requests)
 python scripts/04_run_solweig_tile.py cp 2024-05-28        # use a hot day printed by script 03
 ```
 
