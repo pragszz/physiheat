@@ -35,6 +35,27 @@ Point nearest 28.61 N, 77.21 E. 2160 rows = 90 whole days, 2024-04-02 to 2024-06
 
 Hottest days (daily max `ta`): 2024-05-28 (46.5 °C), 05-29, 05-31, 05-30, 06-17.
 
+## HiTIC-India (`data/raw/hitic_india/HI_monthly_mean_2003_2020.nc`, 2.10 GB)
+
+Zenodo record 18510627 (concept 18510626), CC-BY-4.0. Size and MD5 (`3d882cc6bd9562afe0ba62992557263c`) match Zenodo.
+Delhi crop: `HI_monthly_mean_2003_2020_delhi.nc` (1.9 MB, lat 28.40–28.90, lon 76.83–77.35), made by `scripts/01`.
+
+| Item | Value |
+|---|---|
+| Variable | `HI` (time, latitude, longitude), float32, **no attributes: units not stated** |
+| Coordinates | `time` (216 monthly steps, 2003-01-01 … 2020-12-01, first of month), `latitude` 7.60–37.10, `longitude` 68.00–97.25 (~0.009° ≈ 1 km) |
+| Global attrs | `description`: "Monthly mean HI merged for 2003–2020"; `note`: "Each time slice is monthly mean for that year-month." |
+| Delhi values | 13.0 – 33.3; box mean by month Jan 15.4 … May 29.9, Jun 30.4, Dec 16.9. No NaNs. |
+| **Units (inferred)** | **°C**: the seasonal cycle and magnitudes fit a daily-mean (day + night) heat index in °C, not °F or K. Not confirmed by the file; check the ESSD paper before quoting numbers. |
+
+Map: `outputs/figures/hitic_mayjun_tiles.png` (May–Jun mean 2003–2020, tiles overlaid). The hottest 1 km cells are the
+rural / bare-ground west and north-west of Delhi; the dense central and south Delhi core is among the cooler parts
+(daily-mean index at 1 km, ERA5-based: it reflects land cover, not street-level shade). The first 20 tiles sat at
+the 3rd–58th percentile of the Delhi box, so 4 built-up tiles from the hotter west/north were added (Najafgarh p71,
+Mundka p75, Paschim Vihar p55, Netaji Subhash Place p51). The 24 tiles now span the 3rd–75th percentile (median 22).
+HiTIC's hottest cells (> p75) are farmland / bare ground with no streets, and were left out on purpose.
+Report framing: tiles cover four neighbourhood types and span the city's HiTIC heat range; HiTIC is context only.
+
 ## Tile rasters (`data/raw/tiles/<tile>_{dsm,cdsm}.tif`)
 
 Exported with `scripts/02_gee_export_tile.py`, 20 tiles listed in `configs/tiles.yaml`.
@@ -44,7 +65,11 @@ DSM and CDSM of each tile have identical transforms (asserted).
 | File | Source | Content |
 |---|---|---|
 | `_dsm` | `GOOGLE/Research/open-buildings-temporal/v1`, 2023, band `building_height` | Building height above ground (m) where `building_presence` > 0.5, else 0. Max seen 97.3 m (Gurgaon), 95.8 m (Connaught Place). |
-| `_cdsm` | `projects/meta-forest-monitoring-okw37/assets/CanopyHeight`, band 0 | Canopy height above ground (m), **whole metres**; set to 0 on building pixels. Max seen 33 m. |
+| `_cdsm` | `projects/meta-forest-monitoring-okw37/assets/CanopyHeight`, band 0 (its only band, named `cover_code`, although it holds height in m) | Canopy height above ground (m), **whole metres**; set to 0 on building pixels. Max seen 33 m. |
+
+Terrain check (22 Nov 2026): relief (p95 − p5) of Copernicus GLO-30 within each tile is < 17 m for all 20 tiles.
+GLO-30 is a surface model, so this includes rooftops; Ridge terrain would show 20–40+ m. The flat-ground assumption holds.
+Per-tile building / tree shares and relief are noted in `configs/tiles.yaml`.
 
 Open questions for the team:
 - **Canopy haze:** 4–14 % of each tile has canopy of 1–2 m (values > 0 and < 3 m), often smeared over roads. Likely shrubs or model blur rather than shade trees. Decide a cut-off (e.g. set < 3 m to 0) before running SOLWEIG, and apply it to every tile and tree variant.

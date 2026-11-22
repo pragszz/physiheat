@@ -42,7 +42,9 @@ ob = (ee.ImageCollection("GOOGLE/Research/open-buildings-temporal/v1")
       .filterBounds(region)
       .filter(ee.Filter.calendarRange(2023, 2023, "year"))
       .mosaic())
-is_bldg = ob.select("building_presence").gt(0.5)   # uncalibrated confidence: check the threshold visually
+import yaml                                        # uncalibrated confidence: threshold decided in docs/prep
+PRESENCE_TH = yaml.safe_load(open("configs/preprocess.yaml"))["building_presence_threshold"]
+is_bldg = ob.select("building_presence").gt(PRESENCE_TH)
 bldg_h = ob.select("building_height").updateMask(is_bldg).unmask(0).rename("bldg_h")
 
 # Trees: Meta/WRI 1 m canopy height (v1)

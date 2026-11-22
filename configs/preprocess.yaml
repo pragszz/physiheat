@@ -1,0 +1,8 @@
+# Preprocessing decisions. Each one is made by the owner named below, following docs/prep/.
+# Change a value only together with the "decided" fields and a short reason.
+
+building_presence_threshold: 0.5      # used by scripts/02 at export time (re-export all tiles if changed)
+building_presence_decided: null       # owner: Pragya. Set to "YYYY-MM-DD, name: reason" when decided.
+
+canopy_min_height_m: null             # canopy below this is set to 0 before SOLWEIG (null = keep all)
+canopy_min_height_decided: null       # owner: Neeti. Set to "YYYY-MM-DD, name: reason" when decided.

@@ -184,8 +184,9 @@ Conventions:
 |---|---|---|---|
 | 0 | any | Installation demo (§0) | `SMOKE TEST PASSED` and pytest green |
 | 1 | Neeti / Soham | Accounts: Earth Engine (project ID), CDS token + ERA5 licence; download HiTIC `HI` file | `scripts/01` prints dims/units; `*_delhi.nc` saved |
-| 1 | Soham | `configs/tiles.yaml` with 16–24 tiles (4–6 per neighbourhood type); export DSM/CDSM with `scripts/02`; visual check of building threshold and canopy | All tile pairs in `data/raw/tiles/`, same shape/CRS/transform (assert it) |
-| 1 | Pragya | ERA5 for the hot season (Apr–Jun of a recent year) with `scripts/03`; pick 20–30 days spread across daily max Ta and daily radiation (include hazy/dusty low-radiation days); hold out the 3 hottest | CSV in `data/processed/` (incl. `wd`, `rain`), chosen days and held-out days listed in `configs/splits.yaml` |
+| 1 | Pragya | `configs/tiles.yaml` with 16–24 tiles (4–6 per neighbourhood type); export DSM/CDSM with `scripts/02`; confirm tile centres and building threshold on satellite imagery (`docs/prep/pragya_tiles_and_buildings.md`) | All tile pairs in `data/raw/tiles/`, same shape/CRS/transform (assert it); every tile `verified: true`; threshold recorded in `configs/preprocess.yaml` |
+| 1 | Neeti | Canopy cut-off for the 1–2 m canopy "haze" (`docs/prep/neeti_canopy_cutoff.md`) | `canopy_min_height_m` recorded in `configs/preprocess.yaml` with reason |
+| 1 | Soham | ERA5 for the hot season (Apr–Jun of a recent year) with `scripts/03`; pick 20–30 days spread across daily max Ta and daily radiation (include hazy/dusty low-radiation days); hold out the 3 hottest (`docs/prep/soham_simulation_days.md`) | CSV in `data/processed/` (incl. `wd`, `rain`), chosen days and held-out days listed in `configs/splits.yaml` |
 | 2 | Pragya | Batch SOLWEIG: tiles × hours 07–18 × (baseline canopy on all chosen days + ~10 tree variants on a subset of ~5 days incl. test days); shade assertion in every run. Budget at ~8 s per tile-day: 24 tiles × 25 days ≈ 1.3 h baseline + 24 × 10 × 5 ≈ 2.7 h variants; measure on your machine first and ask before a > 30 min batch (§10) | Outputs on disk, run log with timings, sample figure per tile |
 | 2 | Neeti | Dataset builder: aligned input stacks + labels, patching (e.g. 128–256 px) without crossing split boundaries; `configs/splits.yaml` | Dataloader smoke test passes; shapes and value ranges printed |
 | 3 | Neeti | LightGBM baseline | Metrics JSON + predictions on test split |
@@ -224,6 +225,7 @@ netCDF4
 rasterio
 matplotlib
 pytest
+pyyaml
 ```
 
 ### `.gitignore`
@@ -448,7 +450,9 @@ ob = (ee.ImageCollection("GOOGLE/Research/open-buildings-temporal/v1")
       .filterBounds(region)
       .filter(ee.Filter.calendarRange(2023, 2023, "year"))
       .mosaic())
-is_bldg = ob.select("building_presence").gt(0.5)   # uncalibrated confidence: check the threshold visually
+import yaml                                        # uncalibrated confidence: threshold decided in docs/prep
+PRESENCE_TH = yaml.safe_load(open("configs/preprocess.yaml"))["building_presence_threshold"]
+is_bldg = ob.select("building_presence").gt(PRESENCE_TH)
 bldg_h = ob.select("building_height").updateMask(is_bldg).unmask(0).rename("bldg_h")
 
 # Trees: Meta/WRI 1 m canopy height (v1)

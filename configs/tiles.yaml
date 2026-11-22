@@ -1,39 +1,51 @@
-# DRAFT tile list, suggested by Claude on 22 Nov 2026. NOT YET VERIFIED.
-# Coordinates are approximate (from memory, not read off a map). Before relying on a tile:
-#   1. check the centre on Google Maps / satellite view (right-click > copy coordinates),
-#   2. export it with scripts/02 and look at the building + canopy layers,
-#   3. set verified: true.
-# Each tile is 1 km x 1 km around (lat, lon). Centres are >= ~1.3 km apart so tiles do not overlap.
-# Avoid the Delhi Ridge (AGENTS.md §8 trap 5: flat-ground assumption).
-# Export check 22 Nov 2026: all 20 exported (500x500, EPSG:32643, aligned). Visual review notes are
-# on each line; tiles without a note looked like their type. Still verify every centre on a map.
+# Tile list, drafted by Claude on 22 Nov 2026. Each tile is 1 km x 1 km around (lat, lon),
+# exported on a snapped 2 m UTM grid (500 x 500 px, EPSG:32643) by scripts/02.
+#
+# Checks done 22 Nov 2026 (in Earth Engine and on the exported rasters):
+#   - every tile exported, DSM/CDSM aligned, building and canopy maps looked at by eye
+#   - bldg% / tree% = share of tile with buildings / canopy >= 3 m (Open Buildings 2023, Meta canopy)
+#   - relief = p95 - p5 elevation in Copernicus GLO-30 (a surface model: includes rooftops).
+#     All tiles < 17 m, i.e. no Ridge terrain (Ridge would be 20-40+ m). AGENTS.md §8 trap 5: OK.
+#   - centres >= ~1.3 km apart, so tiles do not overlap
+# Replaced after the first export: golf_links (half golf course), model_town (centre was off the
+# colony), dwarka_sec22 (mostly empty land). Old rasters are in data/raw/tiles/_rejected/.
+# Added 22 Nov 2026: 4 built-up tiles in HiTIC's hotter west/north Delhi (May-Jun HI percentile 51-75
+# within the Delhi box) so the set spans the city's heat range: najafgarh, mundka, paschim_vihar,
+# netaji_subhash_place. Picked from 21 OSM-located candidates scored on HiTIC, building share, terrain.
+# HiTIC's very hottest cells are farmland/bare ground, deliberately not used (no streets to model).
+# `verified: false` = a human has not yet confirmed the centre on a map; set true once checked.
+#
 # Types: dense_lowrise | planned_green | commercial | highrise
 
 tiles:
-  # --- urban village / dense low-rise ---
-  - {name: shahpur_jat,      lat: 28.549, lon: 77.217, type: dense_lowrise, verified: false}  # CHECK: dense forest on E edge (Siri Fort area); confirm ground is flat
-  - {name: hauz_rani,        lat: 28.533, lon: 77.208, type: dense_lowrise, verified: false}  # CHECK: dense forest in NW corner, may be Ridge (Sanjay Van) with uneven terrain
-  - {name: govindpuri,       lat: 28.535, lon: 77.262, type: dense_lowrise, verified: false}
-  - {name: seelampur,        lat: 28.668, lon: 77.272, type: dense_lowrise, verified: false}
-  - {name: jahangirpuri,     lat: 28.728, lon: 77.168, type: dense_lowrise, verified: false}
+  # --- urban village / dense low-rise ---                                  bldg% tree% relief
+  - {name: shahpur_jat,        lat: 28.549,  lon: 77.217,  type: dense_lowrise, verified: false}  # 18  31  14  park/Siri Fort on E edge, flat
+  - {name: hauz_rani,          lat: 28.533,  lon: 77.208,  type: dense_lowrise, verified: false}  # 31  17  10  forest patch NW, flat
+  - {name: govindpuri,         lat: 28.535,  lon: 77.262,  type: dense_lowrise, verified: false}  # 48   5  16
+  - {name: seelampur,          lat: 28.668,  lon: 77.272,  type: dense_lowrise, verified: false}  # 49   3  10
+  - {name: jahangirpuri,       lat: 28.728,  lon: 77.168,  type: dense_lowrise, verified: false}  # 35   8   9
+  - {name: najafgarh,          lat: 28.6125, lon: 76.9865, type: dense_lowrise, verified: false}  # 50  10   6  HiTIC hot (p71); centre from OSM
+  - {name: mundka,             lat: 28.6824, lon: 77.0306, type: dense_lowrise, verified: false}  # 46   4   7  HiTIC hot (p75); Rohtak Rd + metro cross tile
 
   # --- tree-lined planned colony ---
-  - {name: golf_links,       lat: 28.600, lon: 77.232, type: planned_green, verified: false}  # MOVE: centred on Delhi Golf Club (fairway stripes in canopy, 8.7% buildings); shift onto the colony
-  - {name: greater_kailash1, lat: 28.548, lon: 77.236, type: planned_green, verified: false}
-  - {name: jangpura_ext,     lat: 28.583, lon: 77.245, type: planned_green, verified: false}
-  - {name: punjabi_bagh,     lat: 28.668, lon: 77.130, type: planned_green, verified: false}
-  - {name: model_town,       lat: 28.716, lon: 77.192, type: planned_green, verified: false}  # MOVE: only 4.5% buildings, mostly open ground; centre is not on the colony
+  - {name: new_friends_colony, lat: 28.5659, lon: 77.2710, type: planned_green, verified: false}  # 28  26   8  replaces golf_links; centre from OSM
+  - {name: greater_kailash1,   lat: 28.548,  lon: 77.236,  type: planned_green, verified: false}  # 27  32   8
+  - {name: jangpura_ext,       lat: 28.583,  lon: 77.245,  type: planned_green, verified: false}  # 26  27  11
+  - {name: punjabi_bagh,       lat: 28.668,  lon: 77.130,  type: planned_green, verified: false}  # 28  25   8
+  - {name: model_town,         lat: 28.7073, lon: 77.1885, type: planned_green, verified: false}  # 36  11  10  moved to OSM centre; fewer trees than other colonies
+  - {name: paschim_vihar,      lat: 28.6696, lon: 77.0960, type: planned_green, verified: false}  # 21  37   8  HiTIC p55; large district park in NW quarter
 
   # --- commercial core ---
-  - {name: connaught_place,  lat: 28.632, lon: 77.219, type: commercial,    verified: false}  # from AGENTS.md
-  - {name: chandni_chowk,    lat: 28.656, lon: 77.230, type: commercial,    verified: false}  # also very dense low-rise
-  - {name: nehru_place,      lat: 28.549, lon: 77.252, type: commercial,    verified: false}
-  - {name: lajpat_nagar,     lat: 28.568, lon: 77.240, type: commercial,    verified: false}
-  - {name: rajouri_garden,   lat: 28.647, lon: 77.121, type: commercial,    verified: false}
+  - {name: connaught_place,    lat: 28.632,  lon: 77.219,  type: commercial,    verified: false}  # 21  23  10  from AGENTS.md; rings visible
+  - {name: chandni_chowk,      lat: 28.656,  lon: 77.230,  type: commercial,    verified: false}  # 48   8  14  also very dense low-rise
+  - {name: nehru_place,        lat: 28.549,  lon: 77.252,  type: commercial,    verified: false}  # 17  12  14
+  - {name: lajpat_nagar,       lat: 28.568,  lon: 77.240,  type: commercial,    verified: false}  # 30  23   9
+  - {name: rajouri_garden,     lat: 28.647,  lon: 77.121,  type: commercial,    verified: false}  # 38  14   9
+  - {name: netaji_subhash_place, lat: 28.6961, lon: 77.1526, type: commercial,  verified: false}  # 11  19   8  HiTIC p51; district-centre towers, many open plots
 
   # --- newer mid/high-rise ---
-  - {name: dwarka_sec10,     lat: 28.581, lon: 77.058, type: highrise,      verified: false}
-  - {name: dwarka_sec22,     lat: 28.563, lon: 77.040, type: highrise,      verified: false}  # MOVE: only 6.1% buildings, largely undeveloped land
-  - {name: patparganj,       lat: 28.629, lon: 77.309, type: highrise,      verified: false}  # IP Extension group housing
-  - {name: kidwai_nagar_east, lat: 28.574, lon: 77.211, type: highrise,     verified: false}  # redeveloped govt housing
-  - {name: gurgaon_cybercity, lat: 28.495, lon: 77.089, type: highrise,     verified: false}  # outside Delhi NCT (Haryana): team decision
+  - {name: dwarka_sec10,       lat: 28.581,  lon: 77.058,  type: highrise,      verified: false}  # 12  13   8  40% of building area >= 20 m
+  - {name: dwarka_sec12,       lat: 28.5945, lon: 77.0427, type: highrise,      verified: false}  # 14  23   9  replaces dwarka_sec22; 23% >= 20 m (sec23 tried: low-rise)
+  - {name: patparganj,         lat: 28.629,  lon: 77.309,  type: highrise,      verified: false}  # 19  15  10  IP Extension group housing
+  - {name: kidwai_nagar_east,  lat: 28.574,  lon: 77.211,  type: highrise,      verified: false}  # 16  27   8  redeveloped govt towers visible
+  - {name: gurgaon_cybercity,  lat: 28.495,  lon: 77.089,  type: highrise,      verified: false}  # 15   9  10  outside Delhi NCT (Haryana): team decision
