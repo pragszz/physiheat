@@ -433,7 +433,15 @@ name, lat, lon = sys.argv[1], float(sys.argv[2]), float(sys.argv[3])
 init_ee()
 
 CRS, SCALE, HALF = "EPSG:32643", 2, 500          # UTM 43N, 2 m pixels, 1 km x 1 km tile
-region = ee.Geometry.Point([lon, lat]).buffer(HALF).bounds(1, ee.Projection(CRS))
+NPX = 2 * HALF // SCALE                          # 500 x 500 px, identical for every tile
+# Snap the tile to a 2 m UTM grid so every export has the same shape and aligned pixels
+# (exporting by `region` gave 499 x 498 px).
+from rasterio.warp import transform as reproject_pts
+(cx,), (cy,) = reproject_pts("EPSG:4326", CRS, [lon], [lat])
+x0, y0 = round((cx - HALF) / SCALE) * SCALE, round((cy + HALF) / SCALE) * SCALE   # upper-left corner
+GRID = {"crs": CRS, "crs_transform": [SCALE, 0, x0, 0, -SCALE, y0], "dimensions": f"{NPX}x{NPX}",
+        "format": "GEO_TIFF"}
+region = ee.Geometry.Rectangle([x0, y0 - 2 * HALF, x0 + 2 * HALF, y0], ee.Projection(CRS), False)
 
 # Buildings: Open Buildings 2.5D Temporal, 2023 layer
 ob = (ee.ImageCollection("GOOGLE/Research/open-buildings-temporal/v1")
@@ -449,10 +457,15 @@ chm = (ee.ImageCollection("projects/meta-forest-monitoring-okw37/assets/CanopyHe
 chm = chm.where(is_bldg, 0).unmask(0)               # no trees on rooftops
 
 for img, tag in [(bldg_h, "dsm"), (chm, "cdsm")]:
-    url = img.toFloat().getDownloadURL({"region": region, "crs": CRS, "scale": SCALE, "format": "GEO_TIFF"})
+    url = img.toFloat().getDownloadURL(GRID)
     r = requests.get(url, timeout=300); r.raise_for_status()
     out = f"data/raw/tiles/{name}_{tag}.tif"
-    open(out, "wb").write(r.content); print("saved", out)
+    open(out, "wb").write(r.content)
+    import rasterio
+    with rasterio.open(out, "r+") as dst:      # EE writes nodata=-inf although there are no gaps
+        dst.nodata = None
+        assert dst.shape == (NPX, NPX) and dst.crs.to_string() == CRS, (dst.shape, dst.crs)
+    print("saved", out)
 ```
 
 ### `scripts/03_era5_weather.py`
@@ -525,6 +538,8 @@ def to_table(path, lat=28.61, lon=77.21):
 
 if __name__ == "__main__":
     df = pd.concat([to_table(download(YEAR, m)) for m in MONTHS], ignore_index=True)
+    # the UTC->IST shift leaves partial days at the edges (e.g. 1 July 00-04 IST): keep whole days only
+    df = df[df.groupby(df.time_ist.dt.date).time_ist.transform("size") == 24]
     df.to_csv(CSV, index=False)
     daily = df.set_index("time_ist").resample("D").agg({"ta": "max", "global_rad": "sum", "rain": "sum"})
     daily.columns = ["ta_max_C", "rad_Wh_m2", "rain_mm"]

@@ -65,6 +65,8 @@ def to_table(path, lat=28.61, lon=77.21):
 
 if __name__ == "__main__":
     df = pd.concat([to_table(download(YEAR, m)) for m in MONTHS], ignore_index=True)
+    # the UTC->IST shift leaves partial days at the edges (e.g. 1 July 00-04 IST): keep whole days only
+    df = df[df.groupby(df.time_ist.dt.date).time_ist.transform("size") == 24]
     df.to_csv(CSV, index=False)
     daily = df.set_index("time_ist").resample("D").agg({"ta": "max", "global_rad": "sum", "rain": "sum"})
     daily.columns = ["ta_max_C", "rad_Wh_m2", "rain_mm"]
