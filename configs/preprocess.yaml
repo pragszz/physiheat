@@ -5,4 +5,4 @@ building_presence_threshold: 0.5      # used by scripts/02 at export time (re-ex
 building_presence_decided: "2026-11-23, Pragya: thresholds 0.3, 0.4 and 0.5 looked the same on satellite imagery at 4 spots in each of connaught_place, seelampur, paschim_vihar, dwarka_sec12 and mundka; kept 0.5 (tie rule, no re-export needed)"
 
 canopy_min_height_m: null             # canopy below this is set to 0 before SOLWEIG (null = keep all)
-canopy_min_height_decided: null       # owner: Neeti. Set to "YYYY-MM-DD, name: reason" when decided.
+canopy_min_height_decided: "2026-11-24, Neeti: keep all canopy; 25 of 44 sure points (57%, 95% CI 42-70) among 48 random 2 m pixels (2 per tile) were trees, inside the pre-set 40-60% keep-all band; details in docs/data_dictionary.md"

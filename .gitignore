@@ -13,3 +13,4 @@ outputs/
 *-key.json
 *credentials*.json
 .DS_Store
+*.zip

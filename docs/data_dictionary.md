@@ -48,17 +48,17 @@ Delhi crop: `HI_monthly_mean_2003_2020_delhi.nc` (1.9 MB, lat 28.40–28.90, lon
 | Delhi values | 13.0 – 33.3; box mean by month Jan 15.4 … May 29.9, Jun 30.4, Dec 16.9. No NaNs. |
 | **Units (inferred)** | **°C**: the seasonal cycle and magnitudes fit a daily-mean (day + night) heat index in °C, not °F or K. Not confirmed by the file; check the ESSD paper before quoting numbers. |
 
-Map: `outputs/figures/hitic_mayjun_tiles.png` (May–Jun mean 2003–2020, tiles overlaid). The hottest 1 km cells are the
-rural / bare-ground west and north-west of Delhi; the dense central and south Delhi core is among the cooler parts
+Map: `outputs/figures/hitic_mayjun_tiles.png` (May–Jun mean 2003–2020, tiles overlaid). The hottest 1 km cells are in
+the west and north-west of the box (probably rural / bare ground: assumed, not checked); the dense central and south Delhi core is among the cooler parts
 (daily-mean index at 1 km, ERA5-based: it reflects land cover, not street-level shade). The first 20 tiles sat at
 the 3rd–58th percentile of the Delhi box, so 4 built-up tiles from the hotter west/north were added (Najafgarh p71,
 Mundka p75, Paschim Vihar p55, Netaji Subhash Place p51). The 24 tiles now span the 3rd–75th percentile (median 22).
-HiTIC's hottest cells (> p75) are farmland / bare ground with no streets, and were left out on purpose.
+Only Najafgarh and Mundka are in the hottest third. No tile is above p75; that those cells are farmland was assumed, not checked.
 Report framing: tiles cover four neighbourhood types and span the city's HiTIC heat range; HiTIC is context only.
 
 ## Tile rasters (`data/raw/tiles/<tile>_{dsm,cdsm}.tif`)
 
-Exported with `scripts/02_gee_export_tile.py`, 20 tiles listed in `configs/tiles.yaml`.
+Exported with `scripts/02_gee_export_tile.py`, 24 tiles listed in `configs/tiles.yaml`.
 All: float32, 500 × 500 px, 2 m pixels, EPSG:32643, upper-left corner snapped to the 2 m grid, nodata unset (no gaps).
 DSM and CDSM of each tile have identical transforms (asserted).
 
@@ -67,10 +67,28 @@ DSM and CDSM of each tile have identical transforms (asserted).
 | `_dsm` | `GOOGLE/Research/open-buildings-temporal/v1`, 2023, band `building_height` | Building height above ground (m) where `building_presence` > 0.5, else 0. Max seen 97.3 m (Gurgaon), 95.8 m (Connaught Place). |
 | `_cdsm` | `projects/meta-forest-monitoring-okw37/assets/CanopyHeight`, band 0 (its only band, named `cover_code`, although it holds height in m) | Canopy height above ground (m), **whole metres**; set to 0 on building pixels. Max seen 33 m. |
 
-Terrain check (22 Nov 2026): relief (p95 − p5) of Copernicus GLO-30 within each tile is < 17 m for all 20 tiles.
-GLO-30 is a surface model, so this includes rooftops; Ridge terrain would show 20–40+ m. The flat-ground assumption holds.
+Terrain check (22 Nov 2026): relief (p95 − p5) of Copernicus GLO-30 within each tile is < 17 m for every tile
+scored. GLO-30 is a surface model, so this includes rooftops. It suggests flat ground but does not prove it: the 20–40 m Ridge
+figure used earlier was from memory. Pragya still to confirm `shahpur_jat` and `hauz_rani` are not Ridge.
 Per-tile building / tree shares and relief are noted in `configs/tiles.yaml`.
 
-Open questions for the team:
-- **Canopy haze:** 4–14 % of each tile has canopy of 1–2 m (values > 0 and < 3 m), often smeared over roads. Likely shrubs or model blur rather than shade trees. Decide a cut-off (e.g. set < 3 m to 0) before running SOLWEIG, and apply it to every tile and tree variant.
-- **`building_presence` threshold 0.5** not yet checked against imagery (AGENTS.md §8 trap 4).
+Resolved:
+- **`building_presence` threshold:** kept 0.5 (Pragya, 23 Nov; reason in `configs/preprocess.yaml`). Najafgarh was not among the 5 tiles checked.
+- **Canopy haze: keep all canopy** (Neeti, 24 Nov; `canopy_min_height_m: null`). Canopy of 1–2 m covers 3.7–15.9 % of each tile.
+  - *Visual check:* 48 random 2 m pixels, 2 per tile, labelled on satellite imagery: tree 25, roof 10, ground 6, bush 2, other 1, unsure 4.
+    Trees = 25 of 44 sure points (57 %, 95 % CI 42–70 %; 62 % weighted by each tile's 2 m pixel count). The rule, set before labelling, was:
+    half or more trees = keep all, fewer = 3 m cut-off, 40–60 % = too close to call, keep all.
+    By type: planned_green 9/11, highrise 6/8, dense_lowrise 5/13, commercial 5/12 (small groups).
+    Result code, in script order: `TBTRTUTRTGRRRRRTTTTTUTTTGTTORRTTTGGTGGRTBTTUUTTT`. Claude suggested labels for 4 points (2 of them tree); treating those 2 as unsure gives 23/42 (55 %).
+  - *SOLWEIG, 17 June 2024 (training day), 3 tiles:* a 2 m cut-off changes mean Tmrt at 13:00 by 0.0 °C on the removed (1 m) pixels, so 1 m canopy is nearly inert.
+    A 3 m cut-off warms the 2 m pixels by +4.4 to +5.1 °C at 13:00, and all open ground by +0.27 to +0.38 °C. In Dwarka Sector 12 it changed no
+    pixel of the shadow map in any hour checked, so that cooling does not come through the shadow map (cause not confirmed).
+
+Limitations for the report:
+- About 43 % of sure 2 m points were not trees, so SOLWEIG probably makes a few percent of each tile about 5 °C too cool at midday there.
+- 23 % of sure points were roofs (6 of 13 in dense low-rise): probably buildings missed by the building layer.
+- Small sample, one labeller; canopy and imagery can be offset by a few metres. The 5 points with no canopy ≥ 3 m within about 4 m were all not trees,
+  so removing only isolated low canopy could be tried later (too few points to decide now).
+
+Open question for the team:
+- **Land cover:** the Schrodi baseline very likely uses it (AGENTS.md §4) and we have no such layer yet.
