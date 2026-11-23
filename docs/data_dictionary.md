@@ -90,5 +90,5 @@ Limitations for the report:
 - Small sample, one labeller; canopy and imagery can be offset by a few metres. The 5 points with no canopy ≥ 3 m within about 4 m were all not trees,
   so removing only isolated low canopy could be tried later (too few points to decide now).
 
-Open question for the team:
-- **Land cover:** the Schrodi baseline very likely uses it (AGENTS.md §4) and we have no such layer yet.
+- **Ground type:** SOLWEIG runs use default ground everywhere, so grass, soil and paving are treated alike and parks may be too hot (size not tested).
+  The Schrodi land-cover channel is derived (building = 2, else paved = 1; Neeti, 24 Nov, `configs/preprocess.yaml`) and is a network input only.
