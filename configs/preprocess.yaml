@@ -6,3 +6,6 @@ building_presence_decided: "2026-11-23, Pragya: thresholds 0.3, 0.4 and 0.5 look
 
 canopy_min_height_m: null             # canopy below this is set to 0 before SOLWEIG (null = keep all)
 canopy_min_height_decided: "2026-11-24, Neeti: keep all canopy; 25 of 44 sure points (57%, 95% CI 42-70) among 48 random 2 m pixels (2 per tile) were trees, inside the pre-set 40-60% keep-all band; details in docs/data_dictionary.md"
+
+land_cover_channel: derived          # Schrodi U-Net input only, never passed to SOLWEIG: DSM > 0 -> 2 (building), else 1 (paved)
+land_cover_decided: "2026-11-24, Neeti: option A, no land-cover dataset; matches SOLWEIG runs that use default ground (AGENTS.md section 4)"
