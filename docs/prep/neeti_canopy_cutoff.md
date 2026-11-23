@@ -3,6 +3,14 @@
 **Time:** about 2 hours. **Needs:** this laptop (it has the tiles, the ERA5 table, the Earth Engine
 key and the `.venv`). **Deliver by:** Tuesday 24 Nov 2026, end of day, as a PR on `feature/prep-canopy`.
 
+> **Decided 24 Nov 2026 (Neeti): keep all canopy** (`canopy_min_height_m: null`). Evidence and limitations are in
+> `docs/data_dictionary.md`. Parts of this guide, written by Claude on 22 Nov, turned out wrong:
+> - low canopy covers 3.7–15.9% of a tile (not 4–14%), and 48–85% of it is near a taller crown depending on the tile (not 70–80%);
+> - "SOLWEIG treats every canopy pixel as a small tree that casts shade" is not supported: 1 m canopy is nearly inert, and removing
+>   2 m canopy changed no shadow pixel in Dwarka Sector 12, although those pixels warm by about 5 °C at midday;
+> - the +1.8 °C for Connaught Place averages in the inert 1 m pixels; on the 2 m pixels it is +4.7 °C;
+> - the steps below mixed 1 m and 2 m pixels, and the decision rules in step 3 were replaced by the rule in the data dictionary.
+
 ## The question
 
 The Meta/WRI canopy layer stores height in **whole metres**. In every tile, 4–14% of pixels have

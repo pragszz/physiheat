@@ -5,22 +5,25 @@
 #   - every tile exported, DSM/CDSM aligned, building and canopy maps looked at by eye
 #   - bldg% / tree% = share of tile with buildings / canopy >= 3 m (Open Buildings 2023, Meta canopy)
 #   - relief = p95 - p5 elevation in Copernicus GLO-30 (a surface model: includes rooftops).
-#     All tiles < 17 m, i.e. no Ridge terrain (Ridge would be 20-40+ m). AGENTS.md §8 trap 5: OK.
+#     All tiles < 17 m, which suggests flat ground but does not prove it. Pragya still to confirm
+#     shahpur_jat and hauz_rani are not Ridge (AGENTS.md §8 trap 5).
 #   - centres >= ~1.3 km apart, so tiles do not overlap
 # Replaced after the first export: golf_links (half golf course), model_town (centre was off the
 # colony), dwarka_sec22 (mostly empty land). Old rasters are in data/raw/tiles/_rejected/.
 # Added 22 Nov 2026: 4 built-up tiles in HiTIC's hotter west/north Delhi (May-Jun HI percentile 51-75
 # within the Delhi box) so the set spans the city's heat range: najafgarh, mundka, paschim_vihar,
 # netaji_subhash_place. Picked from 21 OSM-located candidates scored on HiTIC, building share, terrain.
-# HiTIC's very hottest cells are farmland/bare ground, deliberately not used (no streets to model).
+# Only najafgarh (p71) and mundka (p75) are in HiTIC's hottest third; paschim_vihar (p55) and
+# netaji_subhash_place (p51) are not, although the original aim was the hottest third.
+# Whether HiTIC's hottest cells are farmland/bare ground was assumed, not checked.
 # `verified: false` = a human has not yet confirmed the centre on a map; set true once checked.
 #
 # Types: dense_lowrise | planned_green | commercial | highrise
 
 tiles:
   # --- urban village / dense low-rise ---                                  bldg% tree% relief
-  - {name: shahpur_jat,        lat: 28.549,  lon: 77.217,  type: dense_lowrise, verified: false}  # 18  31  14  park/Siri Fort on E edge, flat
-  - {name: hauz_rani,          lat: 28.533,  lon: 77.208,  type: dense_lowrise, verified: false}  # 31  17  10  forest patch NW, flat
+  - {name: shahpur_jat,        lat: 28.549,  lon: 77.217,  type: dense_lowrise, verified: false}  # 18  31  14  dense canopy on E edge; check it is not Ridge
+  - {name: hauz_rani,          lat: 28.533,  lon: 77.208,  type: dense_lowrise, verified: false}  # 31  17  10  dense canopy NW; check it is not Ridge
   - {name: govindpuri,         lat: 28.535,  lon: 77.262,  type: dense_lowrise, verified: false}  # 48   5  16
   - {name: seelampur,          lat: 28.668,  lon: 77.272,  type: dense_lowrise, verified: false}  # 49   3  10
   - {name: jahangirpuri,       lat: 28.728,  lon: 77.168,  type: dense_lowrise, verified: false}  # 35   8   9
