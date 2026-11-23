@@ -2,7 +2,7 @@
 # Change a value only together with the "decided" fields and a short reason.
 
 building_presence_threshold: 0.5      # used by scripts/02 at export time (re-export all tiles if changed)
-building_presence_decided: null       # owner: Pragya. Set to "YYYY-MM-DD, name: reason" when decided.
+building_presence_decided: "2026-11-23, Pragya: thresholds 0.3, 0.4 and 0.5 looked the same on satellite imagery at 4 spots in each of connaught_place, seelampur, paschim_vihar, dwarka_sec12 and mundka; kept 0.5 (tie rule, no re-export needed)"
 
 canopy_min_height_m: null             # canopy below this is set to 0 before SOLWEIG (null = keep all)
 canopy_min_height_decided: null       # owner: Neeti. Set to "YYYY-MM-DD, name: reason" when decided.

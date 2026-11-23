@@ -37,7 +37,7 @@ var tiles = ee.FeatureCollection(TILES.map(function (t) {
   return ee.Feature(ee.Geometry.Rectangle([t.x0, t.y0 - 1000, t.x0 + 1000, t.y0], CRS, false),
                     {name: t.name, type: t.type});
 }));
-var aoi = tiles.geometry().bounds();
+var aoi = tiles.geometry(1).bounds(1);   // 1 m error margin: tiles are UTM rectangles, reprojected here
 
 // --- data layers (same sources as scripts/02) ---
 var ob = ee.ImageCollection('GOOGLE/Research/open-buildings-temporal/v1')
@@ -50,6 +50,7 @@ var v3 = ee.FeatureCollection('GOOGLE/Research/open-buildings/v3/polygons').filt
 
 // Buildings: three candidate thresholds for building_presence
 Map.addLayer(presence.gt(0.3).selfMask(), {palette: ['00ffff']}, 'BUILDINGS presence > 0.3 (cyan)', false, 0.5);
+Map.addLayer(presence.gt(0.4).selfMask(), {palette: ['ff00ff']}, 'BUILDINGS presence > 0.4 (magenta)', false, 0.5);
 Map.addLayer(presence.gt(0.5).selfMask(), {palette: ['ffff00']}, 'BUILDINGS presence > 0.5 (yellow, current)', true, 0.5);
 Map.addLayer(presence.gt(0.7).selfMask(), {palette: ['ff0000']}, 'BUILDINGS presence > 0.7 (red)', false, 0.5);
 Map.addLayer(ee.Image().byte().paint(v3.filter(ee.Filter.gte('confidence', 0.75)), 1, 1), {palette: ['ffffff']},
