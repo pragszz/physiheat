@@ -169,12 +169,13 @@ Conventions:
 
 1. **`cdsm_relative` must be `True` for canopy rasters that hold height above ground** (Meta canopy, our variants). With `False`, `SurfaceData.prepare()` runs without error but **trees cast no shade at all** (shadow = 1 under canopy). The smoke test asserts against this; add the same check (mean shadow under canopy < 0.5 at midday) to every SOLWEIG run script.
 2. **Use `SurfaceData.prepare(...)`** (file paths + `working_dir`, or arrays + `pixel_size`). Building `SurfaceData(...)` directly and calling only `compute_svf()` skips preprocessing; in testing that also silently removed tree shade.
-3. **ERA5 timestamps are UTC**, and `ssrd` is accumulated J/m² over the hour *ending* at `valid_time`. `scripts/03` converts to W/m² (÷ 3600) and stamps rows at UTC + 5:00 (the middle of the radiation hour in IST), so times land on whole IST hours. New CDS files use `valid_time`, older ones `time`; the script handles both.
+3. **ERA5 timestamps are UTC**, and `ssrd` is accumulated J/m² over the hour *ending* at `valid_time`. `scripts/03` converts to W/m² (÷ 3600) and stamps rows at UTC + 5:00 (the middle of the radiation hour in IST), so times land on whole IST hours. **SOLWEIG expects the END of the interval** and moves the sun back half a timestep itself, so pass `time_ist + 30 min` to `solweig.Weather`; passing `time_ist` puts the sun 30 minutes too early (found 24 Nov: 1.4–6.2 °C mean absolute Tmrt error per pixel depending on the hour, Connaught Place, 17 June). `src/physiheat/physics/weather.py` does this and `tests/test_dataset.py` guards it. New CDS files use `valid_time`, older ones `time`; the script handles both.
 4. **`building_presence` is uncalibrated.** The 0.5 threshold in `scripts/02` is a starting guess: overlay one tile on imagery and adjust before exporting all tiles.
 5. **Flat ground assumption** (DSM = building height, ground = 0). Fine for most of Delhi, not for the Ridge. Avoid Ridge tiles or add a DEM.
 6. **SOLWEIG uses one air temperature, humidity and wind per tile.** Spatial variation in its UTCI comes from radiation/shade only; tree effects are shade only (no evapotranspirative air cooling). State this in the report.
 7. **Midday sun in May/June is nearly overhead in Delhi**, so building shade is thin; trees dominate midday shade. Expect morning/evening hours to behave very differently: always report per-hour metrics.
 8. HiTIC files are 2+ GB each: open lazily with xarray and crop Delhi (`scripts/01`); never load the whole file into memory.
+9. **SOLWEIG's Tmrt appears capped at exactly 80 °C** (sample of 4 tiles x 3 days: 0.4 % of open pixels overall, 6–13 % at 15:00 on 28 May). Report test metrics with and without those pixels.
 
 ---
 
@@ -555,7 +556,8 @@ if __name__ == "__main__":
 ### `scripts/04_run_solweig_tile.py`
 
 ```python
-"""Run SOLWEIG for one tile and one day, using the ERA5 table.
+"""Run SOLWEIG for one tile and one day, using the ERA5 table. For the batch use scripts/05_run_solweig.py, which
+uses the AGENTS.md folder layout and checks that trees cast shade.
 Usage: python 04_run_solweig_tile.py <tile_name> <YYYY-MM-DD>
 """
 import sys, pandas as pd, solweig
@@ -570,7 +572,10 @@ surface = solweig.SurfaceData.prepare(
 )
 df = pd.read_csv("data/processed/era5_delhi_2024_amj.csv", parse_dates=["time_ist"])
 df = df[(df.time_ist.dt.strftime("%Y-%m-%d") == day) & df.time_ist.dt.hour.between(7, 18)]
-weather = [solweig.Weather(datetime=r.time_ist.to_pydatetime(), ta=r.ta, rh=r.rh,
+# time_ist is the MIDDLE of the hour, but solweig.Weather wants its END and moves the sun back half a step itself.
+# Without the + 30 min the sun is half an hour too early. Output files are therefore named HH30.
+HALF = pd.Timedelta(minutes=30)
+weather = [solweig.Weather(datetime=(r.time_ist + HALF).to_pydatetime(), ta=r.ta, rh=r.rh,
                            global_rad=r.global_rad, ws=r.ws, pressure=r.pressure)
            for r in df.itertuples()]
 location = solweig.Location(latitude=28.61, longitude=77.21, utc_offset=5.5)
