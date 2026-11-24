@@ -43,4 +43,32 @@ days:
     - "2024-06-17"
     - "2024-06-27"
   decided: "2026-11-23, Soham: baseline proposal from farthest-point sampling + swapped 2024-04-05 and 2024-04-16 for 2024-05-20 and 2024-05-24 to cover pre-heatwave period; includes 4 dull days (<5000 Wh/m2) and 1 hot val day (>43 C)"
-tiles: {}                            # filled in by Neeti (dataset builder task)
+tiles:                               # whole tiles; proposed by scripts/review/propose_tile_split.py
+  train:
+    - shahpur_jat
+    - hauz_rani
+    - govindpuri
+    - najafgarh
+    - greater_kailash1
+    - jangpura_ext
+    - punjabi_bagh
+    - model_town
+    - connaught_place
+    - chandni_chowk
+    - rajouri_garden
+    - netaji_subhash_place
+    - dwarka_sec12
+    - patparganj
+    - gurgaon_cybercity
+  val:
+    - mundka
+    - new_friends_colony
+    - lajpat_nagar
+    - dwarka_sec10
+  test:
+    - seelampur
+    - jahangirpuri
+    - paschim_vihar
+    - nehru_place
+    - kidwai_nagar_east
+  decided: "2026-11-24, Neeti: approved the most balanced of 25,920 candidate splits on tile features only (scripts/review/propose_tile_split.py); 7 tiles held in train (4 uncertain locations, 3 used in SOLWEIG canopy tests)"
