@@ -68,9 +68,11 @@ SOLWEIG on the cluster; training does not need it.
 ```bash
 cd ~/physiheat && source scripts/cluster/env.sh
 pytest -q tests                         # solweig-dependent test skips itself; torch tests run here
-srun --partition=cpu --cpus-per-task=2 --mem=8G --time=00:30:00 --pty bash
+srun --partition=rtx --cpus-per-task=2 --mem=8G --time=00:30:00 --pty bash
 # in that shell:
-python scripts/06_check_dataset.py --root /scratch/$USER/physiheat/solweig
+cd ~/physiheat && source scripts/cluster/env.sh
+python scripts/06_check_dataset.py --root /scratch/$USER/physiheat/solweig \
+  --weather data/processed/era5_delhi_2024_amj_sun.csv
 exit
 ```
 

@@ -17,9 +17,10 @@ from physiheat.physics.solweig_runner import STATIC
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--root", default=str(config.SOLWEIG_ROOT))
+ap.add_argument("--weather", default=str(config.WEATHER_CSV))
 ap.add_argument("--patch", type=int, default=128)
 a = ap.parse_args()
-splits, table = config.load_splits(), wx.load_weather()
+splits, table = config.load_splits(), wx.load_weather(Path(a.weather))
 
 index = {}
 for cell in config.CELLS:
