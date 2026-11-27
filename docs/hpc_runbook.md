@@ -1,7 +1,8 @@
 # Running PhysiHeat on the Plaksha HPC
 
 Cluster: `plakshahpc`, login `ssh <user>@10.1.45.201`. Roughly 300 people share it: no compute on the login node,
-ask only for the resources you need, and treat `/scratch` as temporary.
+ask only for the resources you need, and treat `/scratch` as temporary. The examples below use the account
+`neeti.kurulkar.pg26`; substitute your own username.
 
 ## What lives where
 
