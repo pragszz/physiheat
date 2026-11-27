@@ -195,3 +195,8 @@ def test_shade_check_fires():
     check_shade(np.zeros((20, 20)), canopy)
     with pytest.raises(AssertionError):
         check_shade(np.ones((20, 20)), canopy)
+
+
+def test_shade_check_allows_leaf_off_transmissivity():
+    """Before ~6 April SOLWEIG treats canopy as leafless (transmissivity 0.5), so ~0.5 shadow under trees is correct."""
+    check_shade(np.full((20, 20), 0.6), np.full((20, 20), 8.0))

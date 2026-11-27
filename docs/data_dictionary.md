@@ -92,3 +92,6 @@ Limitations for the report:
 
 - **Ground type:** SOLWEIG runs use default ground everywhere, so grass, soil and paving are treated alike and parks may be too hot (size not tested).
   The Schrodi land-cover channel is derived (building = 2, else paved = 1; Neeti, 24 Nov, `configs/preprocess.yaml`) and is a network input only.
+- **Tree phenology (SOLWEIG default):** trees are leafless before day 97 (~6 April), with canopy transmissivity 0.5, so on the 2024-04-02
+  training day canopy casts only ~50 % shade (measured mean shadow ~0.5 under >= 5 m canopy vs ~0.1 from 7 April). One training day only;
+  all val/test/scenario days are leaf-on. State this in the report and in the shade-check comment (`src/physiheat/physics/solweig_runner.py`).

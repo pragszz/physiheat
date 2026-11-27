@@ -39,10 +39,15 @@ def input_hash(*paths):
     return h.hexdigest()
 
 
-def check_shade(shadow_midday, canopy):
-    """AGENTS.md section 8: trees must cast shade. Only tall canopy is tested (1-2 m canopy casts almost none)."""
+def check_shade(shadow_midday, canopy, threshold=0.75):
+    """AGENTS.md section 8: trees must cast shade. Only tall canopy is tested (1-2 m canopy casts almost none).
+
+    Threshold 0.75, not 0.5: SOLWEIG's default phenology is leaf-off before day 97 (~6 April) with canopy
+    transmissivity 0.5, so a correct early-April run has mean shadow ~0.5 under trees. The cdsm_relative=False
+    trap still leaves 0.84-1.00 (measured on 3 tiles x 2 days), so it is still caught.
+    """
     tall = canopy >= 5
-    if tall.sum() >= 50 and float(shadow_midday[tall].mean()) >= 0.5:
+    if tall.sum() >= 50 and float(shadow_midday[tall].mean()) >= threshold:
         raise AssertionError(f"trees cast no shade (mean shadow {shadow_midday[tall].mean():.2f} under >= 5 m canopy)")
 
 
