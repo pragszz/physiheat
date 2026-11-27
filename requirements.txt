@@ -1,0 +1,26 @@
+# Full stack once phases 3+ start (AGENTS.md section 7). The demo-only stack is requirements-demo.txt.
+
+# Data preparation + SOLWEIG labels
+solweig==0.1.0b104
+numpy
+pandas
+xarray
+netCDF4
+rasterio
+matplotlib
+pytest
+pyyaml
+
+# Models (phases 3-5). On a CUDA cluster install the matching torch build instead, e.g.
+#   pip install torch --index-url https://download.pytorch.org/whl/cu124
+lightgbm
+scikit-learn
+torch
+
+# Dashboard (phase 6)
+streamlit
+plotly
+
+# Exposure analysis (phase 6, optional)
+geopandas
+osmnx
