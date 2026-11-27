@@ -173,7 +173,7 @@ for cell in a.cells:
         st, sh, w, y, m, bld = to_batch(b)
         with torch.no_grad():
             pred = forward(st, sh, w, bld)
-        mask = m[0].bool().cpu().numpy()
+        mask = m[0, 0].bool().cpu().numpy()
         p, yt = pred[0, 0].float().cpu().numpy(), y[0, 0].float().cpu().numpy()
         h = samples[i].hour
         acc.setdefault(str(h), M.Accumulator()).update(p, yt, mask)

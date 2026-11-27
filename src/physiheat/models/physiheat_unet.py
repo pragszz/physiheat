@@ -16,6 +16,8 @@ class FiLM(nn.Module):
     def __init__(self, cond, ch):
         super().__init__()
         self.fc = nn.Linear(cond, 2 * ch)
+        nn.init.zeros_(self.fc.weight)
+        nn.init.zeros_(self.fc.bias)        # start as identity: x * (1 + 0) + 0
 
     def forward(self, x, w):
         g, b = self.fc(w).chunk(2, 1)
@@ -39,6 +41,9 @@ class PhysiHeatUNet(nn.Module):
         self.up2, self.u2 = nn.ConvTranspose2d(4 * c, 2 * c, 2, 2), _block(4 * c, 2 * c)
         self.up1, self.u1 = nn.ConvTranspose2d(2 * c, c, 2, 2), _block(2 * c, c)
         self.out = nn.Conv2d(c, 1, 1)
+        if residual:
+            nn.init.zeros_(self.out.weight)
+            nn.init.zeros_(self.out.bias)   # residual starts at 0: initial prediction = physics prior
         if film:
             self.films = nn.ModuleList([FiLM(temporal, ch) for ch in (c, 2 * c, 4 * c, 8 * c, 4 * c, 2 * c, c)])
 
