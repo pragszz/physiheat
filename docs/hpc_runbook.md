@@ -71,7 +71,7 @@ pytest -q tests                         # solweig-dependent test skips itself; t
 srun --partition=rtx --cpus-per-task=2 --mem=8G --time=00:30:00 --pty bash
 # in that shell:
 cd ~/physiheat && source scripts/cluster/env.sh
-python scripts/06_check_dataset.py --root /scratch/$USER/physiheat/solweig \
+python scripts/06_check_dataset.py --root /scratch/$USER/physiheat/outputs/solweig \
   --weather data/processed/era5_delhi_2024_amj_sun.csv
 exit
 ```

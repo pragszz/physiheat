@@ -13,7 +13,7 @@ set -euo pipefail
 cd "$HOME/physiheat"
 source scripts/cluster/env.sh
 
-DATA=/scratch/$USER/physiheat/solweig
+DATA=/scratch/$USER/physiheat/outputs/solweig
 WEATHER=data/processed/era5_delhi_2024_amj_sun.csv
 RUN=${RUN:-$HOME/physiheat-runs/lightgbm-$(date +%Y%m%d-%H%M%S)}
 mkdir -p "$RUN"
