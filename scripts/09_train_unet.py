@@ -127,7 +127,7 @@ def evaluate(samples, patch=None, per_sample=1, batch=8):
         st, sh, w, y, m, bld = to_batch(b)
         pred = forward(st, sh, w, bld)
         mb = m.bool()
-        acc.update(pred[mb].cpu().numpy(), y[mb].cpu().numpy(), np.ones(int(mb.sum())))
+        acc.update(pred.cpu().numpy(), y.cpu().numpy(), mb.cpu().numpy())
     return acc.result()
 
 
