@@ -79,7 +79,9 @@ exit
 
 ## 5. Run the training jobs
 
-Each script is self-contained (loads the module, activates the venv, sets `PYTHONPATH`). Submit from `~/physiheat`:
+Each script is self-contained (loads the module, activates the venv, sets `PYTHONPATH`). Submit from `~/physiheat`.
+Both scripts pass `--account=msai-ai-dl`, the course allocation (QOS `course`); drop or change it if your
+`sacctmgr show assoc user=$USER` lists a different account.
 
 ```bash
 # one-batch overfit smoke first (few minutes on the GPU slice, also checks the GPU path)

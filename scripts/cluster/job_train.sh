@@ -1,11 +1,15 @@
 #!/bin/bash
 #SBATCH --job-name=physiheat-train
+#SBATCH --account=msai-ai-dl
 #SBATCH --partition=rtx
 #SBATCH --gres=gpu:1g.24gb:1
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=32G
 #SBATCH --time=02:00:00
 #SBATCH --output=%x-%j.out
+#
+# --account selects the course allocation (QOS course, 30 GPU-h/month, 4 h max). Drop or change it if you
+# submit under another account; check with: sacctmgr show assoc user=$USER format=User,Account,QOS,DefaultQOS
 #
 # Usage:  sbatch scripts/cluster/job_train.sh physiheat tmrt [extra 09_train_unet.py flags]
 #         sbatch scripts/cluster/job_train.sh physiheat tmrt --no-film          # ablation

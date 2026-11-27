@@ -1,5 +1,6 @@
 #!/bin/bash
 #SBATCH --job-name=physiheat-lgbm
+#SBATCH --account=msai-ai-dl
 #SBATCH --partition=cpu
 #SBATCH --cpus-per-task=16
 #SBATCH --mem=64G
