@@ -33,4 +33,4 @@ echo "[job] labels $DATA -> run $RUN"
 
 python scripts/09_train_unet.py --model "$MODEL" --target "$TARGET" \
   --root "$DATA" --weather "$WEATHER" --outdir "$RUN" \
-  --epochs "${EPOCHS:-30}" --batch-size "${BATCH_SIZE:-16}" --num-workers 8 --resume "$@"
+  --epochs "${EPOCHS:-30}" --batch-size "${BATCH_SIZE:-16}" --num-workers 8 "$@"
