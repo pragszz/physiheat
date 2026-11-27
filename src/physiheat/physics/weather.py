@@ -50,9 +50,14 @@ def sun_angles(times):
 
 @lru_cache(maxsize=1)
 def load_weather(path=config.WEATHER_CSV):
-    """ERA5 table plus sun angles at each mid-hour stamp."""
+    """ERA5 table plus sun angles at each mid-hour stamp.
+
+    A table that already has sun_alt/sun_az columns (the exported *_sun.csv) is used as is, so training on a
+    machine without solweig (the HPC) does not need the physics package.
+    """
     t = pd.read_csv(path, parse_dates=["time_ist"])
-    t["sun_alt"], t["sun_az"] = sun_angles(t.time_ist)
+    if not {"sun_alt", "sun_az"} <= set(t.columns):
+        t["sun_alt"], t["sun_az"] = sun_angles(t.time_ist)
     return t
 
 

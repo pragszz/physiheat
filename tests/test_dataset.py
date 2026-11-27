@@ -1,5 +1,6 @@
 """Leakage, alignment, masking and time-convention checks on a tiny synthetic dataset (no real data needed)."""
 import copy
+import importlib.util
 import math
 
 import numpy as np
@@ -178,6 +179,8 @@ def noaa(t):
     return math.degrees(alt), az % 360
 
 
+@pytest.mark.skipif(importlib.util.find_spec("solweig") is None,
+                    reason="uses SOLWEIG's own sun model; the training cluster runs solweig-free")
 def test_solweig_sun_matches_the_mid_hour_stamp():
     """Guards the 30-minute sun error: solweig.Weather stamps are interval ENDS, our rows are interval MIDDLES."""
     times = [pd.Timestamp(f"2024-05-28 {h:02d}:00") for h in (7, 9, 13, 15, 18)]

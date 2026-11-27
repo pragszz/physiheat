@@ -1,0 +1,2 @@
+# Shell scripts are submitted to Linux; keep LF even if the Windows checkout uses CRLF.
+*.sh text eol=lf

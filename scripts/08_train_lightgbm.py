@@ -25,6 +25,8 @@ from physiheat.physics.solweig_runner import out_path
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--root", default=str(config.SOLWEIG_ROOT))
+ap.add_argument("--weather", default=str(config.WEATHER_CSV),
+                help="ERA5 table; a *_sun.csv with sun_alt/sun_az lets this run without solweig")
 ap.add_argument("--outdir", default="outputs/models/lightgbm")
 ap.add_argument("--cells", nargs="+", default=["val", "test", "test_space", "test_time"], choices=list(config.CELLS))
 ap.add_argument("--pixels-per-map", type=int, default=500)
@@ -34,7 +36,7 @@ ap.add_argument("--seed", type=int, default=0)
 a = ap.parse_args()
 outdir = Path(a.outdir)
 
-splits, table = config.load_splits(), wx.load_weather()
+splits, table = config.load_splits(), wx.load_weather(Path(a.weather))
 train, missing = D.build_index("train", splits, a.root)
 if not train:
     sys.exit("no complete training tile-days on disk")

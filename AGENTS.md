@@ -137,10 +137,11 @@ physiheat/
 ├── README.md
 ├── requirements-demo.txt        # demo + data scripts (pinned solweig)
 ├── requirements.txt             # full stack once phases 3+ start (add lightgbm, torch, streamlit, plotly, geopandas, osmnx)
+├── requirements-hpc.txt         # training-only stack for the Plaksha HPC (torch comes from the module, no solweig)
 ├── .gitignore
 ├── configs/                     # tiles.yaml, splits.yaml, model configs
 ├── demo/smoke_test.py
-├── scripts/                     # 01_hitic_inspect.py ... numbered pipeline steps
+├── scripts/                     # 01_hitic_inspect.py ... numbered pipeline steps; cluster/ = Slurm jobs + sync
 ├── src/physiheat/
 │   ├── data/                    # tile export, alignment, dataset/patch builders
 │   ├── physics/                 # SOLWEIG runners, scenario generators, physics prior
@@ -151,7 +152,7 @@ physiheat/
 ├── tests/
 ├── data/                        # raw/, processed/  (gitignored)
 ├── outputs/                     # solweig/, models/, figures/ (gitignored)
-└── docs/                        # data_dictionary.md, report
+└── docs/                        # data_dictionary.md, hpc_runbook.md, report
 ```
 
 Conventions:
@@ -208,6 +209,7 @@ Final checklist: splits documented and reused; building pixels masked in metrics
 - Never guess dataset variable names, units or band names: print them from the actual files and record them in `docs/data_dictionary.md`.
 - Prefer small PR-sized changes on branches (`feature/data-tiles`, `feature/solweig-batch`, `feature/lightgbm`, `feature/schrodi-baseline`, `feature/physiheat-unet`, `feature/scenarios`, `feature/dashboard`).
 - When something fails, report the exact error and what you tried; do not silently switch approaches.
+- **Training runs on the Plaksha HPC, never on the laptop** (see `docs/hpc_runbook.md`): labels live in `/scratch/$USER/physiheat`, code and run artefacts in `/home`. `scripts/cluster/sync_to_hpc.sh` streams the repo (`git archive HEAD`) and the labels; Slurm jobs are `scripts/cluster/job_train.sh` and `job_lightgbm.sh`.
 
 ---
 
