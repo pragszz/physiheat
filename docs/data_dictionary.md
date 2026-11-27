@@ -95,3 +95,8 @@ Limitations for the report:
 - **Tree phenology (SOLWEIG default):** trees are leafless before day 97 (~6 April), with canopy transmissivity 0.5, so on the 2024-04-02
   training day canopy casts only ~50 % shade (measured mean shadow ~0.5 under >= 5 m canopy vs ~0.1 from 7 April). One training day only;
   all val/test/scenario days are leaf-on. State this in the report and in the shade-check comment (`src/physiheat/physics/solweig_runner.py`).
+- **Near-zenith noon shade is sub-pixel (Neeti, 27 Nov):** on 17 June 2024 the 12:00 sun is at 82.8 deg, so a low-rise tile's shadows fall
+  within a 2 m pixel and SOLWEIG returns shadow ~1 everywhere (jahangirpuri open-ground mean 1.000, under-canopy 1.000; chandni_chowk, with
+  taller buildings, 0.885). This is physical, not the `cdsm_relative=False` trap. The shade guard therefore samples **09:00** (sun ~50 deg):
+  correct surface 0.11 under >= 5 m canopy, broken `cdsm_relative=False` 0.92, so the trap is still caught at the 0.75 threshold. Noon Tmrt/shadow
+  labels are kept as SOLWEIG gives them.

@@ -56,22 +56,23 @@ def test_weather_is_standardised_for_film():
 def test_unet_overfits_one_batch(kind):
     torch.manual_seed(0)
     if kind == "physiheat":
+        # spatial=15 already includes the shadow channel: 14 static + 1 shadow
         model = PhysiHeatUNet(spatial=15, temporal=9, base=8, residual=False)
         fwd = lambda x, sh: model(torch.cat([x, sh], 1), weather(len(x)), sh)
     else:
         model = SchrodiUNet(spatial=16, temporal=9, base=8)
         fwd = lambda x, sh: model(x, weather(len(x)))
-    x = torch.randn(4, 15 if kind == "physiheat" else 16, 32, 32)
+    x = torch.randn(4, 14 if kind == "physiheat" else 16, 32, 32)
     sh = (torch.rand(4, 1, 32, 32) > 0.5).float()
-    y = 40 + 10 * sh + 2 * x[:, :1]
+    y = 40 + 5 * x[:, :1]                       # a function of an input channel both models see
     mask = torch.ones_like(sh)
 
-    opt = torch.optim.Adam(model.parameters(), lr=3e-3)
+    opt = torch.optim.Adam(model.parameters(), lr=1e-2)
     losses = []
-    for _ in range(40):
+    for _ in range(200):
         loss = ((fwd(x, sh) - y).abs() * mask).sum() / mask.sum()
         opt.zero_grad()
         loss.backward()
         opt.step()
-        losses.append(float(loss))
-    assert losses[0] > 20 and losses[-1] < 0.5 * losses[0], losses[::10]
+        losses.append(loss.detach().item())
+    assert losses[0] > 20 and losses[-1] < 0.5 * losses[0], losses[::40]

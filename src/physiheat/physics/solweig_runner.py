@@ -39,16 +39,20 @@ def input_hash(*paths):
     return h.hexdigest()
 
 
-def check_shade(shadow_midday, canopy, threshold=0.75):
+def check_shade(shadow_sample, canopy, threshold=0.75):
     """AGENTS.md section 8: trees must cast shade. Only tall canopy is tested (1-2 m canopy casts almost none).
 
+    Sample a MORNING hour (09:00), not solar noon: in May/June Delhi's noon sun is ~83 deg (near zenith), so a
+    low-rise tile's shadows are sub-pixel at 2 m and SOLWEIG legitimately returns shadow ~1 everywhere at 12:00
+    (measured: jahangirpuri 17 June, open-ground mean 1.000). At 09:00 the sun is ~50 deg and tree shade is
+    unambiguous (correct surface 0.11, broken cdsm_relative=False 0.92), so the trap is still caught.
+
     Threshold 0.75, not 0.5: SOLWEIG's default phenology is leaf-off before day 97 (~6 April) with canopy
-    transmissivity 0.5, so a correct early-April run has mean shadow ~0.5 under trees. The cdsm_relative=False
-    trap still leaves 0.84-1.00 (measured on 3 tiles x 2 days), so it is still caught.
+    transmissivity 0.5, so a correct early-April run has mean shadow ~0.5 under trees.
     """
     tall = canopy >= 5
-    if tall.sum() >= 50 and float(shadow_midday[tall].mean()) >= threshold:
-        raise AssertionError(f"trees cast no shade (mean shadow {shadow_midday[tall].mean():.2f} under >= 5 m canopy)")
+    if tall.sum() >= 50 and float(shadow_sample[tall].mean()) >= threshold:
+        raise AssertionError(f"trees cast no shade (mean shadow {shadow_sample[tall].mean():.2f} under >= 5 m canopy)")
 
 
 def prepare(tile, scenario="baseline", cdsm=None, root=config.SOLWEIG_ROOT, cache=config.CACHE_ROOT):
@@ -96,7 +100,8 @@ def run_day(tile, day, surface, lay, table, scenario="baseline", root=config.SOL
         missing = [p.name for p in src.values() if not p.exists()]
         if missing:
             raise FileNotFoundError(f"SOLWEIG did not write {missing[:3]}")
-        check_shade(read(src["shadow", 12]), lay["canopy_h"])
+        guard_h = 9 if hours[0] <= 9 <= hours[1] else hours[0]   # morning sun, not near-zenith noon (see check_shade)
+        check_shade(read(src["shadow", guard_h]), lay["canopy_h"])
         with ThreadPoolExecutor(8) as pool:                       # writing one by one took 40 % of the run
             list(pool.map(lambda kv: _save(kv[1], out_path(root, tile, scenario, day, kv[0][0], kv[0][1])), src.items()))
     return True
