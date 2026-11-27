@@ -1,9 +1,12 @@
 # Training stack for the Plaksha HPC (requirements-hpc.txt).
 # PyTorch comes from the cluster module: `module load python` then create the venv with --system-site-packages.
 # Never `pip install torch` here; a PyPI build will not match the cluster drivers.
+# xarray/netCDF4 are only for tests/test_era5_weather.py; training does not use them.
 numpy
 pandas
 rasterio
 pyyaml
 lightgbm
 pytest
+xarray
+netCDF4
