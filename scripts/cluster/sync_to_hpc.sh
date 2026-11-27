@@ -26,7 +26,8 @@ cat data/processed/era5_delhi_2024_amj_sun.csv | ssh "${SSHOPTS[@]}" "$USER_HPC@
   'mkdir -p ~/physiheat/data/processed && cat > ~/physiheat/data/processed/era5_delhi_2024_amj_sun.csv'
 
 echo "[2/3] labels -> $DIR/outputs/solweig (streamed, no local copy)"
-tar -czf - outputs/solweig | ssh "${SSHOPTS[@]}" "$USER_HPC@$HOST" "mkdir -p $DIR && tar -xzf - -C $DIR"
+# TIFFs are already deflate-compressed; skip gzip (it only wastes CPU) and stream raw tar
+tar -cf - outputs/solweig | ssh "${SSHOPTS[@]}" "$USER_HPC@$HOST" "mkdir -p $DIR && tar -xf - -C $DIR"
 
 echo "[3/3] verifying file counts"
 LOCAL=$(find outputs/solweig -name '*.tif' | wc -l)
