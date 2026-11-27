@@ -29,12 +29,14 @@ echo "[2/3] labels -> $DIR/outputs/solweig (streamed, no local copy)"
 # TIFFs are already deflate-compressed; skip gzip (it only wastes CPU) and stream raw tar
 tar -cf - outputs/solweig | ssh "${SSHOPTS[@]}" "$USER_HPC@$HOST" "mkdir -p $DIR && tar -xf - -C $DIR"
 
-echo "[3/3] verifying file counts"
-LOCAL=$(find outputs/solweig -name '*.tif' | wc -l)
-REMOTE=$(ssh "${SSHOPTS[@]}" "$USER_HPC@$HOST" "find $DIR/outputs/solweig -name '*.tif' | wc -l")
-echo "  local $LOCAL tif, remote $REMOTE tif"
+echo "[3/3] verifying file sizes (a count alone misses truncated files)"
+LOCAL=$(find outputs/solweig -name '*.tif' -printf '%s %P\n' | sort -k2)
+REMOTE=$(ssh "${SSHOPTS[@]}" "$USER_HPC@$HOST" "cd $DIR/outputs/solweig && find . -name '*.tif' -printf '%s %P\n' | sort -k2")
 if [ "$LOCAL" != "$REMOTE" ]; then
-  echo "MISMATCH: transfer incomplete, re-run this script (it overwrites and resumes the full set)"; exit 1
+  echo "MISMATCH: transfer incomplete or corrupt, re-run this script (it overwrites the full set)"
+  diff <(printf '%s\n' "$LOCAL") <(printf '%s\n' "$REMOTE") | head -20
+  exit 1
 fi
+echo "  all $(printf '%s\n' "$LOCAL" | wc -l) tif match by size"
 echo "done: $(ssh "${SSHOPTS[@]}" "$USER_HPC@$HOST" "du -sh $DIR ~/physiheat | tr '\n' ' '")"
 echo "Next: ssh $USER_HPC@$HOST, then follow docs/hpc_runbook.md"
