@@ -126,7 +126,8 @@ def evaluate(samples, patch=None, per_sample=1, batch=8):
     for b in load:
         st, sh, w, y, m, bld = to_batch(b)
         pred = forward(st, sh, w, bld)
-        acc.update(pred[m].cpu().numpy(), y[m].cpu().numpy(), np.ones(int(m.sum())))
+        mb = m.bool()
+        acc.update(pred[mb].cpu().numpy(), y[mb].cpu().numpy(), np.ones(int(mb.sum())))
     return acc.result()
 
 
@@ -142,7 +143,7 @@ for epoch in range(start_epoch, a.epochs):
         opt.zero_grad(set_to_none=True)
         loss.backward()
         opt.step()
-        total += float(loss) * len(b)
+        total += loss.detach().item() * len(b)
         n += len(b)
     vr = evaluate(val, patch=min(256, a.patch * 2), per_sample=1, batch=max(1, a.batch_size // 2))
     print(f"[epoch {epoch + 1:3d}] loss {total / n:.3f}  val MAE {vr['mae']:.3f}  {time.time() - t0:.0f} s", flush=True)
