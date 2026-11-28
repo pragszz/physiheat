@@ -42,7 +42,11 @@ ap.add_argument("--base", type=int, default=32)
 ap.add_argument("--seed", type=int, default=0)
 ap.add_argument("--num-workers", type=int, default=0)
 ap.add_argument("--limit", type=int, help="use only the first N training/validation samples (smoke/overfit)")
-ap.add_argument("--no-shadow", action="store_true")
+ap.add_argument("--train-scenarios", nargs="+", default=["baseline"],
+                help="scenario folders to train on; 'all' adds every tree variant on disk (augmentation). "
+                     "Evaluation always uses baseline only, so the comparison table is not mixed with scenarios.")
+ap.add_argument("--no-shadow", action="store_true",
+                help="no shadow at all: drops the shadow channel AND the shadow-based residual prior")
 ap.add_argument("--no-film", action="store_true")
 ap.add_argument("--no-residual", action="store_true")
 ap.add_argument("--resume", action="store_true")
@@ -55,8 +59,10 @@ dev = "cuda" if torch.cuda.is_available() else "cpu"
 print(f"[setup] device {dev}, model {a.model}, target {a.target}", flush=True)
 
 splits, table = config.load_splits(), wx.load_weather(a.weather)
-train, missing = D.build_index("train", splits, a.root)
-val, _ = D.build_index("val", splits, a.root)
+EVAL_SCENARIOS = ["baseline"]          # tree variants are scored separately (Phase 5 delta evaluation)
+train_sc = None if "all" in a.train_scenarios else a.train_scenarios
+train, missing = D.build_index("train", splits, a.root, scenarios=train_sc)
+val, _ = D.build_index("val", splits, a.root, scenarios=EVAL_SCENARIOS)
 if not train or not val:
     sys.exit("need complete training and validation tile-days")
 if a.limit:
@@ -69,23 +75,32 @@ norm.save(outdir / "norm.json")
 s_mean, s_std = np.array(norm.s["static"], np.float32).T
 w_mean, w_std = np.array(norm.s["weather"], np.float32).T
 BLDG_I = STATIC.index("bldg_h")
-prior_c = physics_prior.coefficients(train, table, a.root, a.target) if a.model == "physiheat" else None
+# The prior is built from the shadow map, so --no-shadow must drop it too; otherwise the "no shadow" ablation
+# still sees shadow through the prior.
+use_prior = a.model == "physiheat" and not a.no_residual and not a.no_shadow
+if a.model == "physiheat" and a.no_shadow and not a.no_residual:
+    print("[ablation] --no-shadow also disables the residual prior (it is computed from the shadow map)", flush=True)
+prior_c = physics_prior.coefficients(train, table, a.root, a.target) if use_prior else None
 if prior_c:
     print(f"[prior] {prior_c}", flush=True)
+w_mean_t = torch.as_tensor(w_mean, device=dev)
+w_std_t = torch.as_tensor(w_std, device=dev)
 
 shadow_ch = 0 if a.no_shadow else 1
 if a.model == "schrodi":
     model = SchrodiUNet(spatial=16, temporal=9, base=a.base)
 else:
     model = PhysiHeatUNet(spatial=len(STATIC) + shadow_ch, temporal=9, base=a.base, film=not a.no_film,
-                          residual=not a.no_residual and prior_c is not None,
+                          residual=prior_c is not None,
                           k_sun=(prior_c or {}).get("k_sun", 15.0), k_shade=(prior_c or {}).get("k_shade", 0.0),
                           weather_mean=w_mean, weather_std=w_std)
 model.to(dev)
 opt = torch.optim.AdamW(model.parameters(), lr=a.lr)
 best = outdir / "best.pt"
 start_epoch, best_val = 0, float("inf")
+have_ckpt = False                     # True once best.pt belongs to THIS run (saved now, or loaded via --resume)
 if a.resume and best.exists():
+    have_ckpt = True
     ck = torch.load(best, map_location=dev)
     model.load_state_dict(ck["model"])
     best_val = ck.get("val_mae", best_val)
@@ -113,7 +128,9 @@ def schrodi_stack_t(st, bld):
 
 def forward(st, sh, w, bld):
     if a.model == "schrodi":
-        return model(schrodi_stack_t(st, bld), w)
+        # standardise weather with training stats, as PhysiHeatUNet does inside FiLM; raw units (pressure ~975 hPa,
+        # radiation ~900 W/m2) broadcast next to standardised maps would handicap the baseline
+        return model(schrodi_stack_t(st, bld), (w - w_mean_t) / w_std_t)
     return model(torch.cat([st, sh], 1) if shadow_ch else st, w, sh)
 
 
@@ -151,9 +168,10 @@ for epoch in range(start_epoch, a.epochs):
         best_val = vr["mae"]
         torch.save({"model": model.state_dict(), "val_mae": best_val, "args": vars(a),
                     "prior": prior_c, "weather_mean": w_mean.tolist(), "weather_std": w_std.tolist()}, best)
+        have_ckpt = True
         print(f"  saved {best} (val MAE {best_val:.3f})", flush=True)
 
-if not best.exists():                       # nothing improved over the seed model
+if not have_ckpt:                           # nothing saved this run: never fall back to a stale best.pt on disk
     torch.save({"model": model.state_dict(), "val_mae": best_val, "args": vars(a), "prior": prior_c,
                 "weather_mean": w_mean.tolist(), "weather_std": w_std.tolist()}, best)
 ck = torch.load(best, map_location=dev)
@@ -162,7 +180,7 @@ model.eval()
 report = {"model": a.model, "target": a.target, "args": vars(a), "prior": prior_c,
           "train": {"tiles": len({s.tile for s in train}), "days": len({s.day for s in train})}, "eval": {}}
 for cell in a.cells:
-    samples, _ = D.build_index(cell, splits, a.root)
+    samples, _ = D.build_index(cell, splits, a.root, scenarios=EVAL_SCENARIOS)
     if not samples:
         print(f"[eval] {cell}: no complete tile-days", flush=True)
         continue

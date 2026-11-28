@@ -33,11 +33,15 @@ ap.add_argument("--pixels-per-map", type=int, default=500)
 ap.add_argument("--num-boost-round", type=int, default=400)
 ap.add_argument("--save-predictions", action="store_true")
 ap.add_argument("--seed", type=int, default=0)
+ap.add_argument("--train-scenarios", nargs="+", default=["baseline"],
+                help="scenario folders to train on; 'all' adds every tree variant on disk. Evaluation is baseline only.")
 a = ap.parse_args()
 outdir = Path(a.outdir)
 
 splits, table = config.load_splits(), wx.load_weather(Path(a.weather))
-train, missing = D.build_index("train", splits, a.root)
+EVAL_SCENARIOS = ["baseline"]          # tree variants are scored separately (Phase 5 delta evaluation)
+train_sc = None if "all" in a.train_scenarios else a.train_scenarios
+train, missing = D.build_index("train", splits, a.root, scenarios=train_sc)
 if not train:
     sys.exit("no complete training tile-days on disk")
 tiles, days = len({s.tile for s in train}), len({s.day for s in train})
@@ -73,7 +77,7 @@ def save_pred(path, arr, ref):
 
 
 for cell in a.cells:
-    samples, miss = D.build_index(cell, splits, a.root)
+    samples, miss = D.build_index(cell, splits, a.root, scenarios=EVAL_SCENARIOS)
     if not samples:
         print(f"[eval] {cell}: no complete tile-days, skipped", flush=True)
         continue

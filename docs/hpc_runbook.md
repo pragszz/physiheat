@@ -95,12 +95,17 @@ sbatch scripts/cluster/job_train.sh physiheat tmrt
 sbatch scripts/cluster/job_train.sh physiheat utci
 sbatch scripts/cluster/job_train.sh schrodi  tmrt
 sbatch scripts/cluster/job_train.sh physiheat tmrt --no-film        # ablations
-sbatch scripts/cluster/job_train.sh physiheat tmrt --no-shadow
+sbatch scripts/cluster/job_train.sh physiheat tmrt --no-shadow       # no shadow at all: also drops the prior,
+                                                                     # which is computed from the shadow map
 sbatch scripts/cluster/job_train.sh physiheat tmrt --no-residual
 
 # classical baseline (CPU node)
 sbatch scripts/cluster/job_lightgbm.sh
 ```
+
+Both trainers train and evaluate on the `baseline` scenario only, so tree variants on disk never enter the
+comparison table. To add variants to training (augmentation), pass `--train-scenarios all`; evaluation stays
+baseline-only and the tree-scenario deltas are scored separately (phase 5).
 
 Watch and clean up:
 

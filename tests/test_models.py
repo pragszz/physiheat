@@ -43,6 +43,8 @@ def test_weather_is_standardised_for_film():
     """FiLM must see (w - mean)/std: identical weights with different normalisation must give different output."""
     torch.manual_seed(0)
     a = PhysiHeatUNet(spatial=15, base=8).eval()
+    for f in a.films:                       # FiLM is zero-initialised (identity), which hides the weather input
+        torch.nn.init.normal_(f.fc.weight, std=0.1)
     b = PhysiHeatUNet(spatial=15, base=8).eval()
     b.load_state_dict(a.state_dict())
     b.weather_mean.fill_(1.0)

@@ -27,16 +27,31 @@ cat data/processed/era5_delhi_2024_amj_sun.csv | ssh "${SSHOPTS[@]}" "$USER_HPC@
 
 echo "[2/3] labels -> $DIR/outputs/solweig (streamed, no local copy)"
 # TIFFs are already deflate-compressed; skip gzip (it only wastes CPU) and stream raw tar
-tar -cf - outputs/solweig | ssh "${SSHOPTS[@]}" "$USER_HPC@$HOST" "mkdir -p $DIR && tar -xf - -C $DIR"
+# COPYFILE_DISABLE: macOS tar would otherwise add ._*.tif AppleDouble files for extended attributes
+COPYFILE_DISABLE=1 tar -cf - outputs/solweig | ssh "${SSHOPTS[@]}" "$USER_HPC@$HOST" "mkdir -p $DIR && tar -xf - -C $DIR"
 
 echo "[3/3] verifying file sizes (a count alone misses truncated files)"
-LOCAL=$(find outputs/solweig -name '*.tif' -printf '%s %P\n' | sort -k2)
-REMOTE=$(ssh "${SSHOPTS[@]}" "$USER_HPC@$HOST" "cd $DIR/outputs/solweig && find . -name '*.tif' -printf '%s %P\n' | sort -k2")
-if [ "$LOCAL" != "$REMOTE" ]; then
-  echo "MISMATCH: transfer incomplete or corrupt, re-run this script (it overwrites the full set)"
-  diff <(printf '%s\n' "$LOCAL") <(printf '%s\n' "$REMOTE") | head -20
+# "<size> <path relative to outputs/solweig>", one per line. GNU find has -printf; macOS/BSD find does not.
+list_local() {
+  if find /dev/null -maxdepth 0 -printf '' >/dev/null 2>&1; then
+    find outputs/solweig -name '*.tif' ! -name '._*' -printf '%s %P\n'
+  else
+    (cd outputs/solweig && find . -name '*.tif' ! -name '._*' -exec stat -f '%z %N' {} + | sed 's| \./| |')
+  fi | LC_ALL=C sort
+}
+LOCAL=$(list_local)
+REMOTE=$(ssh "${SSHOPTS[@]}" "$USER_HPC@$HOST" \
+  "cd $DIR/outputs/solweig && find . -name '*.tif' ! -name '._*' -printf '%s %P\n' | LC_ALL=C sort")
+# Check only the files sent now: the cluster may hold more (earlier batches whose local copies were deleted,
+# docs/hpc_runbook.md section 7), and those extra files are not an error.
+BAD=$(LC_ALL=C comm -23 <(printf '%s\n' "$LOCAL") <(printf '%s\n' "$REMOTE"))
+if [ -n "$BAD" ]; then
+  echo "MISMATCH: $(printf '%s\n' "$BAD" | wc -l | tr -d ' ') local files missing or a different size on the cluster;"
+  echo "re-run this script (it overwrites the files it sends). First few, as '<local size> <path>':"
+  printf '%s\n' "$BAD" | head -20
   exit 1
 fi
-echo "  all $(printf '%s\n' "$LOCAL" | wc -l) tif match by size"
+echo "  all $(printf '%s\n' "$LOCAL" | wc -l | tr -d ' ') local tif match the cluster by size" \
+     "($(printf '%s\n' "$REMOTE" | wc -l | tr -d ' ') tif there in total)"
 echo "done: $(ssh "${SSHOPTS[@]}" "$USER_HPC@$HOST" "du -sh $DIR ~/physiheat | tr '\n' ' '")"
 echo "Next: ssh $USER_HPC@$HOST, then follow docs/hpc_runbook.md"
