@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from physiheat import config
 from physiheat.data import dataset as D
 from physiheat.physics import weather as wx
-from physiheat.physics.solweig_runner import STATIC
+from physiheat.physics.solweig_runner import STATIC_ALL as STATIC
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--root", default=str(config.SOLWEIG_ROOT))
@@ -43,7 +43,8 @@ for cell in config.CELLS:
         assert x["mask"].any() and all(np.isfinite(x[k]).all() for k in ("static", "shadow", "weather", "tmrt", "utci")), s
         assert 0 <= x["shadow"].min() and x["shadow"].max() <= 1, s
         m = x["mask"]
-        assert 0 < x["tmrt"][m].min() and x["tmrt"][m].max() < 100 and 0 < x["utci"][m].min() and x["utci"][m].max() < 70, (
+        lo = 0 if config.DOMAIN == "delhi" else -30      # Freiburg: cool windy mornings give UTCI below 0 C
+        assert lo < x["tmrt"][m].min() and x["tmrt"][m].max() < 100 and lo < x["utci"][m].min() and x["utci"][m].max() < 70, (
             s, x["tmrt"][m].min(), x["tmrt"][m].max(), x["utci"][m].min(), x["utci"][m].max())
         for k, v in (("static", x["static"].reshape(len(STATIC), -1)), ("weather", x["weather"][:, None])):
             raw[k][:, 0], raw[k][:, 1] = np.minimum(raw[k][:, 0], v.min(1)), np.maximum(raw[k][:, 1], v.max(1))

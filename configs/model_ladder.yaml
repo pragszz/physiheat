@@ -1,0 +1,28 @@
+# Stage 1 configuration ladder (docs/stage1_freiburg_guide.md). Each rung adds ONE idea to the one before it.
+# Used by scripts/09_train_unet.py --config C<n>; any flag given on the command line after it still applies
+# (e.g. --config C4 --no-residual is the C4 ablation without the physics prior).
+# All rungs: same split (configs/splits_freiburg.yaml), same patches, same metrics, 3 seeds (0, 1, 2).
+C0:
+  what: "Baseline: Schrodi et al. 2023 ConvEncoderDecoder, ported line for line (their optimiser and inputs)"
+  basis: "Schrodi et al. 2023 (NeurIPS); Briegel et al. 2023 (Urban Climate), 2024 (GMD)"
+  args: {model: schrodi, patch: 256, batch_size: 32, dimension: 64, lr: 0.001}
+C1:
+  what: "Attention U-Net + CoordConv + CBAM; weather added once at the bottleneck (as in C0)"
+  basis: "Oktay et al. 2018 (attention gates); Woo et al. 2018 (CBAM); Liu et al. 2018 (CoordConv); Patil et al. 2025; Akintola & Neziri 2025"
+  args: {model: physiheat, attention: true, coordconv: true, weather_bottleneck: true, film: false,
+         shadow: false, residual: false, landcover: true, transformer: 0, loss: l1}
+C2:
+  what: "C1 + multi-scale FiLM: weather scales/shifts features at every encoder and decoder level"
+  basis: "Perez et al. 2018 (FiLM); Yi et al. 2025 (GSM-UTCI)"
+  args: {model: physiheat, attention: true, coordconv: true, weather_bottleneck: false, film: true,
+         shadow: false, residual: false, landcover: true, transformer: 0, loss: l1}
+C3:
+  what: "C2 + Transformer bottleneck: 2 self-attention layers over the 1/8-resolution grid (long shadows)"
+  basis: "Dosovitskiy et al. 2021 (ViT); TransUNet (Chen et al. 2021); Yi et al. 2025; Hoang & Tran 2025"
+  args: {model: physiheat, attention: true, coordconv: true, weather_bottleneck: false, film: true,
+         shadow: false, residual: false, landcover: true, transformer: 2, loss: l1}
+C4:
+  what: "C3 + physics guidance: hourly shadow channel, residual on a sunlit/shaded Tmrt prior, Huber + shadow-edge gradient + heat-tail loss"
+  basis: "ours (AGENTS.md section 4); Shaeri et al. 2025 (physics-informed loss); Briegel et al. 2025 (UHTC-NN)"
+  args: {model: physiheat, attention: true, coordconv: true, weather_bottleneck: false, film: true,
+         shadow: true, residual: true, landcover: true, transformer: 2, loss: composite}

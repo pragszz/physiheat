@@ -11,7 +11,7 @@ import pandas as pd
 
 from .. import config
 
-HALF = pd.Timedelta(minutes=30)
+HALF = pd.Timedelta(minutes=config.SOLWEIG_SHIFT_MIN)   # 30 min for Delhi, 0 for Freiburg (see config.py)
 WEATHER_COLS = ["ta", "rh", "global_rad", "ws", "wd", "rain", "pressure", "sun_alt", "sun_az"]
 
 
@@ -55,7 +55,10 @@ def load_weather(path=config.WEATHER_CSV):
     A table that already has sun_alt/sun_az columns (the exported *_sun.csv) is used as is, so training on a
     machine without solweig (the HPC) does not need the physics package.
     """
-    t = pd.read_csv(path, parse_dates=["time_ist"])
+    t = pd.read_csv(path)
+    if "time_local" in t.columns:          # Freiburg table: stamps in the forcing's own time (UTC)
+        t = t.rename(columns={"time_local": "time_ist"})
+    t["time_ist"] = pd.to_datetime(t["time_ist"])
     if not {"sun_alt", "sun_az"} <= set(t.columns):
         t["sun_alt"], t["sun_az"] = sun_angles(t.time_ist)
     return t

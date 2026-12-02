@@ -3,7 +3,8 @@
 One sample = one tile x scenario x day x hour. Training draws random square patches from it; evaluation uses the
 whole tile. Items are dicts of numpy arrays, so torch.utils.data.DataLoader can batch them as they are.
 
-  static  (14, H, W)  building/canopy height, wall height/aspect, 10 SVF maps (solweig_runner.STATIC order)
+  static  (C, H, W)   solweig_runner.STATIC_ALL: building/canopy height, wall height/aspect, 10 SVF maps (14);
+                      Freiburg adds dem, dsm (absolute m) and UMEP land cover (17)
   shadow  (1, H, W)   1 = sunlit, 0 = shaded, that hour
   weather (9,)        weather.WEATHER_COLS, raw units
   tmrt, utci (1, H, W)  labels in deg C; 0 where mask is False
@@ -22,7 +23,7 @@ from rasterio.windows import Window
 
 from .. import config
 from ..physics import weather as wx
-from ..physics.solweig_runner import STATIC, SVF, VARS, out_path
+from ..physics.solweig_runner import STATIC, STATIC_ALL, SVF, VARS, out_path
 
 # Schrodi et al. U-Net: 16 spatial channels (AGENTS.md section 4). Indices 0-3 follow their code (vegetation = 2,
 # land cover = 3); the order of the remaining channels is ours and does not matter when training from scratch.
@@ -98,7 +99,7 @@ class PatchDataset:
         key = (tile, scenario)
         if key not in self._static:
             with np.load(self.root / tile / scenario / "static.npz") as z:
-                self._static[key] = np.stack([z[k] for k in STATIC]).astype(np.float32)
+                self._static[key] = np.stack([z[k] for k in STATIC_ALL]).astype(np.float32)
             if len(self._static) > self._cache_tiles:
                 self._static.popitem(last=False)
         self._static.move_to_end(key)
@@ -159,7 +160,7 @@ class Normaliser:
         if not train:
             raise ValueError("no training samples to fit on")
         ds = PatchDataset(train, table, root)
-        acc = {k: [0.0, 0.0, 0] for k in STATIC + ["tmrt", "utci"]}
+        acc = {k: [0.0, 0.0, 0] for k in STATIC_ALL + ["tmrt", "utci"]}
 
         def add(k, x):
             x = x.astype(np.float64)
@@ -168,7 +169,7 @@ class Normaliser:
             acc[k][2] += x.size
 
         for tile, sc in sorted({(s.tile, s.scenario) for s in train}):
-            for k, layer in zip(STATIC, ds.static(tile, sc)):
+            for k, layer in zip(STATIC_ALL, ds.static(tile, sc)):
                 add(k, layer)
         rng = np.random.default_rng(seed)
         pick = rng.choice(len(train), min(max_label_maps, len(train)), replace=False)
@@ -178,7 +179,7 @@ class Normaliser:
                 add(k, item[k][item["mask"]])
         ms = lambda a: (a[0] / a[2], max(np.sqrt(max(a[1] / a[2] - (a[0] / a[2]) ** 2, 0)), 1e-6))
         w = np.stack([wx.weather_vector(table, d, h) for d, h in sorted({(s.day, s.hour) for s in train})])
-        return cls({"static": [list(map(float, ms(acc[k]))) for k in STATIC],
+        return cls({"static": [list(map(float, ms(acc[k]))) for k in STATIC_ALL],
                     "weather": [[float(m), float(max(sd, 1e-6))] for m, sd in zip(w.mean(0), w.std(0))],
                     "tmrt": list(map(float, ms(acc["tmrt"]))), "utci": list(map(float, ms(acc["utci"]))),
                     "fit_tiles": sorted({s.tile for s in train}), "fit_days": sorted({s.day for s in train})})

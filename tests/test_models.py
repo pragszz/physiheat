@@ -78,3 +78,73 @@ def test_unet_overfits_one_batch(kind):
         opt.step()
         losses.append(loss.detach().item())
     assert losses[0] > 20 and losses[-1] < 0.5 * losses[0], losses[::40]
+
+
+# ---- Stage 1 ladder (configs/model_ladder.yaml) -------------------------------------------------------------------
+from physiheat.models import schrodi_network as SN
+from physiheat.models.physiheat_unet import composite_loss
+
+LADDER = {
+    "C1": dict(attention=True, coordconv=True, weather_bottleneck=True, film=False),
+    "C2": dict(attention=True, coordconv=True, film=True),
+    "C3": dict(attention=True, coordconv=True, film=True, transformer=2),
+    "C4": dict(attention=True, coordconv=True, film=True, transformer=2, residual=True),
+}
+
+
+@pytest.mark.parametrize("cfg", sorted(LADDER))
+@pytest.mark.parametrize("size", [32, 36])
+def test_ladder_forward_any_size(cfg, size):
+    m = PhysiHeatUNet(spatial=19, temporal=9, base=8, **LADDER[cfg]).eval()
+    with torch.no_grad():
+        out = m(torch.randn(2, 19, size, size), weather(2), torch.rand(2, 1, size, size))
+    assert out.shape == (2, 1, size, size) and torch.isfinite(out).all()
+
+
+@pytest.mark.parametrize("cfg", ["C1", "C3"])
+def test_ladder_overfits_one_batch(cfg):
+    torch.manual_seed(0)
+    model = PhysiHeatUNet(spatial=15, temporal=9, base=8, **LADDER[cfg])
+    x, sh = torch.randn(4, 15, 32, 32), (torch.rand(4, 1, 32, 32) > 0.5).float()
+    y, mask = 40 + 5 * x[:, :1], torch.ones(4, 1, 32, 32)
+    opt = torch.optim.Adam(model.parameters(), lr=1e-2)
+    losses = []
+    for _ in range(200):
+        loss = composite_loss(model(x, weather(4), sh), y, mask, sh, hot=45.0)
+        opt.zero_grad(); loss.backward(); opt.step()
+        losses.append(loss.item())
+    assert losses[-1] < 0.5 * losses[0], losses[::40]
+
+
+def test_composite_loss_zero_when_perfect_and_edge_weighted():
+    y = torch.randn(1, 1, 8, 8) * 5 + 40
+    m, sh = torch.ones_like(y), torch.zeros_like(y)
+    assert composite_loss(y, y, m, sh) == 0
+    sh[..., 4:] = 1.0                                   # a shadow edge between columns 3 and 4
+    p = y.clone(); p[..., 4:] += 3.0                    # error that creates a false jump at the edge
+    assert composite_loss(p, y, m, sh) > composite_loss(p, y, m, torch.zeros_like(sh))
+
+
+def test_schrodi_network_matches_their_shapes_and_overfits():
+    torch.manual_seed(0)
+    m = SN.ConvEncoderDecoder(input_channels=16, global_channels=9, dimension=8)
+    for size in (256, 500):                            # their training crop and our whole tile
+        with torch.no_grad():
+            out = m.eval()(torch.randn(1, 16, size, size), torch.randn(1, 9), statistics=(22.3, 19.17))
+        assert out.shape == (1, 1, size, size)
+    m.train()
+    x, z = torch.randn(4, 16, 32, 32), torch.randn(4, 9)
+    y = 40 + 5 * x[:, :1]
+    opt = torch.optim.Adam(m.parameters(), lr=1e-2)
+    first = None
+    for _ in range(200):
+        loss = (m(x, z, statistics=(40.0, 5.0)) - y).abs().mean()
+        opt.zero_grad(); loss.backward(); opt.step()
+        first = first or loss.item()
+    assert loss.item() < 0.5 * first
+
+
+def test_schrodi_temporal_order_and_units():
+    ours = torch.tensor([[35.0, 30.0, 800.0, 2.0, 270.0, 0.1, 975.0, 60.0, 180.0]])  # ta rh rad ws wd rain p alt az
+    theirs = SN.temporal_from_ours(ours)[0].tolist()
+    assert theirs == pytest.approx([35.0, 2.0, 270.0, 800.0, 0.1, 30.0, 97.5, 60.0, 180.0])

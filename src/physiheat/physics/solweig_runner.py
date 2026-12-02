@@ -21,6 +21,10 @@ from . import weather as wx
 VARS = ("tmrt", "shadow", "utci")
 SVF = ["svf" + a + b for a in ("", "_veg") for b in ("", "_east", "_north", "_south", "_west")]
 STATIC = ["bldg_h", "canopy_h", "wall_h", "wall_aspect"] + SVF
+# Freiburg also stores the baseline's own extra inputs (absolute DEM / DSM and UMEP land cover) for the Schrodi
+# U-Net and our land-cover channels. Delhi has none of them (flat ground, no land-cover map).
+EXTRA = ["dem", "dsm", "land_cover"] if config.DOMAIN == "freiburg" else []
+STATIC_ALL = STATIC + EXTRA
 
 
 def read(path):
@@ -55,8 +59,45 @@ def check_shade(shadow_sample, canopy, threshold=0.75):
         raise AssertionError(f"trees cast no shade (mean shadow {shadow_sample[tall].mean():.2f} under >= 5 m canopy)")
 
 
+def prepare_freiburg(area, scenario="baseline", root=config.SOLWEIG_ROOT, cache=config.CACHE_ROOT):
+    """Freiburg (Stage 1): SOLWEIG surface from the archive rasters prepared by scripts/10_freiburg_prepare.py.
+
+    dsm = r.DSM.GB (absolute elevation, so dsm_relative=False), dem = estimated ground, cdsm = r.DSM.V (height
+    above ground, cdsm_relative=True: AGENTS.md section 8.1), land_cover = r.LCC passed unchanged (UMEP codes 1/2/5/6/7,
+    which this solweig version reads with UMEP's parameters, as the authors' SOLWEIG did). static.npz holds the
+    archive's own model inputs (their walls and SVFs), not solweig's recomputed ones.
+    """
+    import solweig
+    logging.disable(logging.INFO)
+    d = config.TILE_DIR / area
+    files = [d / f for f in ("dsm.tif", "dem.tif", "cdsm.tif", "lcc.tif", "static_inputs.npz")]
+    if not all(f.exists() for f in files):
+        raise FileNotFoundError(f"{d}: run scripts/10_freiburg_prepare.py first")
+    folder, work = Path(root) / area / scenario, Path(cache) / area / scenario
+    digest, meta = input_hash(*files), folder / "inputs.json"
+    if meta.exists() and json.loads(meta.read_text())["sha1"] != digest:
+        raise RuntimeError(f"inputs of {area}/{scenario} changed since {folder} was made; delete it and re-run")
+    surface = solweig.SurfaceData.prepare(dsm=str(files[0]), dem=str(files[1]), cdsm=str(files[2]),
+                                          land_cover=str(files[3]), working_dir=str(work), dsm_relative=False,
+                                          cdsm_relative=True, force_recompute=not meta.exists())
+    with np.load(files[4]) as z:
+        lay = {k: z[k] for k in STATIC_ALL}
+    if any(v.shape != lay["bldg_h"].shape or not np.isfinite(v).all() for v in lay.values()):
+        raise ValueError(f"{area}: static layers differ in shape or contain NaN")
+    if (lay["canopy_h"][lay["bldg_h"] > 0] > 0).any():
+        raise ValueError(f"{area}: canopy on building pixels")
+    folder.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(folder / "static.npz", **{k: v.astype("float32") for k, v in lay.items()})
+    meta.write_text(json.dumps({"sha1": digest, "source": "HTC-NN archive via scripts/10_freiburg_prepare.py"}))
+    return surface, lay
+
+
 def prepare(tile, scenario="baseline", cdsm=None, root=config.SOLWEIG_ROOT, cache=config.CACHE_ROOT):
     """Build the surface and write static.npz. Refuses to mix outputs made from different input rasters."""
+    if config.DOMAIN == "freiburg":
+        if cdsm is not None:
+            raise NotImplementedError("tree scenarios are a Delhi (Stage 2) feature")
+        return prepare_freiburg(tile, scenario, root, cache)
     import solweig
     logging.disable(logging.INFO)
     dsm = config.TILE_DIR / f"{tile}_dsm.tif"
@@ -107,11 +148,24 @@ def run_day(tile, day, surface, lay, table, scenario="baseline", root=config.SOL
     return True
 
 
+def groom(a, keep_bits=10):
+    """Zero the low float32 mantissa bits (keeps 10 of 23): max error 0.03 deg C at 60 deg C, files ~45 % smaller.
+
+    Used for Freiburg Tmrt/UTCI labels (1015 area-days would need ~18 GB at full precision on a 12 GB-free laptop).
+    The error is ~50x smaller than any model's MAE, so it cannot change a comparison.
+    """
+    b = np.ascontiguousarray(a, dtype=np.float32).copy().view(np.uint32)
+    b &= np.uint32((0xFFFFFFFF << (23 - keep_bits)) & 0xFFFFFFFF)
+    return b.view(np.float32)
+
+
 def _save(src, dst):
     """Compressed copy, written to a temporary name first so an interrupted run leaves no half file."""
     dst.parent.mkdir(parents=True, exist_ok=True)
     with rasterio.open(src) as s:
         crs, transform, a = s.crs, s.transform, s.read(1)
+    if config.DOMAIN == "freiburg" and dst.parent.name in ("tmrt", "utci"):
+        a = groom(a)
     part = dst.with_suffix(".part.tif")
     with rasterio.open(part, "w", driver="GTiff", height=a.shape[0], width=a.shape[1], count=1,
                        dtype="float32", crs=crs, transform=transform, compress="deflate", predictor=3) as d:

@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 
 from ..data.dataset import PatchDataset
-from ..physics.solweig_runner import STATIC
+from ..physics.solweig_runner import STATIC_ALL as STATIC   # Freiburg adds dem, dsm, land_cover
 from ..physics.weather import WEATHER_COLS
 
 FEATURES = list(STATIC) + ["shadow"] + list(WEATHER_COLS)
