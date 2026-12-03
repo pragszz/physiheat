@@ -1,0 +1,38 @@
+torch 2.13.0+cu130 cuda True NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 1g.24gb
+[job] C3 seed 0 labels /scratch/pragya.singhal.pg26/physiheat/outputs/solweig_freiburg -> run /home/pragya.singhal.pg26/physiheat-runs/freiburg-C3-s0-20261203-042812
+[setup] domain freiburg, device cuda, model physiheat, target tmrt, seed 0
+[data] 9240 train / 180 val maps
+[model] physiheat: 3.05 M parameters, land-cover channels [1, 5, 6, 7]
+[epoch   1] loss 11.926  val MAE 3.743  170 s
+  saved /home/pragya.singhal.pg26/physiheat-runs/freiburg-C3-s0-20261203-042812/best.pt (val MAE 3.743)
+[epoch   2] loss 3.341  val MAE 2.427  170 s
+  saved /home/pragya.singhal.pg26/physiheat-runs/freiburg-C3-s0-20261203-042812/best.pt (val MAE 2.427)
+[epoch   3] loss 2.756  val MAE 2.690  171 s
+[epoch   4] loss 2.460  val MAE 2.390  170 s
+  saved /home/pragya.singhal.pg26/physiheat-runs/freiburg-C3-s0-20261203-042812/best.pt (val MAE 2.390)
+[epoch   5] loss 2.262  val MAE 2.025  170 s
+  saved /home/pragya.singhal.pg26/physiheat-runs/freiburg-C3-s0-20261203-042812/best.pt (val MAE 2.025)
+[epoch   6] loss 2.095  val MAE 2.144  171 s
+[epoch   7] loss 1.988  val MAE 1.839  171 s
+  saved /home/pragya.singhal.pg26/physiheat-runs/freiburg-C3-s0-20261203-042812/best.pt (val MAE 1.839)
+[epoch   8] loss 1.901  val MAE 1.900  171 s
+[epoch   9] loss 1.833  val MAE 1.836  170 s
+  saved /home/pragya.singhal.pg26/physiheat-runs/freiburg-C3-s0-20261203-042812/best.pt (val MAE 1.836)
+[epoch  10] loss 1.770  val MAE 1.838  169 s
+[epoch  11] loss 1.703  val MAE 1.922  169 s
+[epoch  12] loss 1.685  val MAE 1.571  170 s
+  saved /home/pragya.singhal.pg26/physiheat-runs/freiburg-C3-s0-20261203-042812/best.pt (val MAE 1.571)
+[epoch  13] loss 1.646  val MAE 1.597  169 s
+[epoch  14] loss 1.601  val MAE 1.516  169 s
+  saved /home/pragya.singhal.pg26/physiheat-runs/freiburg-C3-s0-20261203-042812/best.pt (val MAE 1.516)
+[epoch  15] loss 1.573  val MAE 1.620  169 s
+[epoch  16] loss 1.544  val MAE 1.335  169 s
+  saved /home/pragya.singhal.pg26/physiheat-runs/freiburg-C3-s0-20261203-042812/best.pt (val MAE 1.335)
+[epoch  17] loss 1.515  val MAE 1.472  169 s
+[epoch  18] loss 1.499  val MAE 1.397  169 s
+[epoch  19] loss 1.481  val MAE 1.425  169 s
+[epoch  20] loss 1.439  val MAE 1.405  169 s
+[eval] test       n= 180 MAE 2.77 RMSE 6.21 bias -0.02 R2 0.857 | 256px-protocol L1 3.46 | 33 ms/tile
+[eval] test_space n=1320 MAE 1.75 RMSE 4.27 bias -0.73 R2 0.922 | 256px-protocol L1 2.48 | 33 ms/tile
+[eval] test_time  n=1260 MAE 2.66 RMSE 5.94 bias +0.00 R2 0.855 | 256px-protocol L1 3.28 | 33 ms/tile
+[done] /home/pragya.singhal.pg26/physiheat-runs/freiburg-C3-s0-20261203-042812

@@ -1,0 +1,921 @@
+<title>PhysiHeat Project Guide</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a field guide. Sticky contents rail on wide screens, one reading column, diagrams break out wider.
+   Colour encodes meaning: heat = sunlit/hot/Tmrt, shade = shaded/cool, leaf = trees, ink = structure. */
+:root {
+  --bg: #f4f6f7;
+  --surface: #ffffff;
+  --sunk: #e9edf0;
+  --fg: #151a21;
+  --muted: #5b6672;
+  --line: #c9d1d8;
+  --heat: #c2410c;
+  --heat-soft: #fde5d6;
+  --shade: #1f5f9e;
+  --shade-soft: #dbe8f5;
+  --leaf: #2d7a4b;
+  --leaf-soft: #dcefe3;
+  --violet: #6b46c1;
+  --violet-soft: #e9e1fb;
+  --amber: #a16207;
+  --amber-soft: #fbefcf;
+  --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1318; --surface: #171d24; --sunk: #1e252e; --fg: #e6eaee; --muted: #9aa6b2; --line: #33404c;
+    --heat: #fb8a4c; --heat-soft: #3d2216; --shade: #6aa8e8; --shade-soft: #16283a; --leaf: #5fc48a; --leaf-soft: #15301f;
+    --violet: #a98af0; --violet-soft: #2a2140; --amber: #e3b341; --amber-soft: #352a12; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1318; --surface: #171d24; --sunk: #1e252e; --fg: #e6eaee; --muted: #9aa6b2; --line: #33404c;
+  --heat: #fb8a4c; --heat-soft: #3d2216; --shade: #6aa8e8; --shade-soft: #16283a; --leaf: #5fc48a; --leaf-soft: #15301f;
+  --violet: #a98af0; --violet-soft: #2a2140; --amber: #e3b341; --amber-soft: #352a12; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.62; }
+.wrap { max-width: 1240px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 80px; display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 48px; }
+@media (max-width: 900px) { .wrap { grid-template-columns: minmax(0, 1fr); gap: 0; } nav.toc { position: static !important; max-height: none !important; } }
+nav.toc { position: sticky; top: env(safe-area-inset-top, 0px); align-self: start; padding-top: 40px; max-height: 100vh; overflow-y: auto; font-size: 14px; }
+nav.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; counter-reset: t; }
+nav.toc a { display: block; color: var(--muted); text-decoration: none; padding: 5px 10px; border-radius: 6px; border-left: 2px solid transparent; }
+nav.toc a:hover, nav.toc a:focus-visible { color: var(--fg); background: var(--sunk); }
+nav.toc .toc-title { font-family: var(--font-display); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: 12px; color: var(--muted); margin: 0 0 10px 10px; }
+main { min-width: 0; }
+header.hero { padding-block: 48px 28px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+.eyebrow { font-family: var(--font-mono); font-size: 12.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--heat); }
+h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(34px, 5vw, 54px); line-height: 1.04; letter-spacing: -.02em; margin: 10px 0 16px; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-weight: 700; font-size: clamp(25px, 3vw, 31px); line-height: 1.15; letter-spacing: -.01em; margin: 0 0 6px; text-wrap: balance; }
+h3 { font-family: var(--font-display); font-weight: 600; font-size: 19px; margin: 30px 0 8px; text-wrap: balance; }
+.lede { font-size: 18.5px; max-width: 68ch; color: var(--fg); margin: 0; }
+p, li { max-width: 70ch; }
+section { padding-block: 52px 8px; scroll-margin-top: 16px; }
+section > .kicker { font-family: var(--font-mono); font-size: 12.5px; color: var(--muted); letter-spacing: .05em; text-transform: uppercase; margin-bottom: 6px; }
+a { color: var(--shade); }
+code, .mono { font-family: var(--font-mono); font-size: .88em; }
+code { background: var(--sunk); padding: 1px 5px; border-radius: 4px; }
+.plain { color: var(--muted); font-size: 15px; }
+/* status strip */
+.status { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 28px; }
+.st { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 6px; align-content: start; }
+.st .what { font-family: var(--font-display); font-weight: 600; font-size: 16px; }
+.st .detail { font-size: 14px; color: var(--muted); }
+.pill { justify-self: start; font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; }
+.p-done { background: var(--leaf-soft); color: var(--leaf); }
+.p-run { background: var(--amber-soft); color: var(--amber); }
+.p-queue { background: var(--shade-soft); color: var(--shade); }
+.p-no { background: var(--sunk); color: var(--muted); }
+/* figures */
+figure { margin: 24px 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+figure .scroll { overflow-x: auto; }
+figure svg { display: block; width: 100%; height: auto; min-width: 680px; }
+figcaption { font-size: 14px; color: var(--muted); margin-top: 12px; max-width: 80ch; }
+svg text { font-family: var(--font-body); }
+.s-box { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; }
+.s-sunk { fill: var(--sunk); stroke: var(--line); stroke-width: 1; }
+.s-t { fill: var(--fg); font-size: 15px; font-weight: 600; }
+.s-t2 { fill: var(--muted); font-size: 12.5px; }
+.s-mono { fill: var(--muted); font-size: 11.5px; font-family: var(--font-mono); }
+.s-line { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+.s-dash { stroke: var(--muted); stroke-width: 1.4; stroke-dasharray: 5 4; fill: none; }
+.s-head { fill: var(--muted); }
+.s-heat { fill: var(--heat); } .s-heat-soft { fill: var(--heat-soft); stroke: var(--heat); stroke-width: 1.4; }
+.s-shade { fill: var(--shade); } .s-shade-soft { fill: var(--shade-soft); stroke: var(--shade); stroke-width: 1.4; }
+.s-leaf { fill: var(--leaf); } .s-leaf-soft { fill: var(--leaf-soft); stroke: var(--leaf); stroke-width: 1.4; }
+.s-violet-soft { fill: var(--violet-soft); stroke: var(--violet); stroke-width: 1.4; }
+.s-amber-soft { fill: var(--amber-soft); stroke: var(--amber); stroke-width: 1.4; }
+.t-heat { fill: var(--heat); } .t-shade { fill: var(--shade); } .t-leaf { fill: var(--leaf); } .t-violet { fill: var(--violet); } .t-amber { fill: var(--amber); }
+.k-heat { stroke: var(--heat); } .k-shade { stroke: var(--shade); } .k-leaf { stroke: var(--leaf); } .k-violet { stroke: var(--violet); }
+/* tables */
+.tbl { overflow-x: auto; margin: 18px 0; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--font-display); font-weight: 600; font-size: 13px; letter-spacing: .03em; color: var(--muted); background: var(--sunk); }
+tr:last-child td { border-bottom: 0; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--font-mono); font-size: 13.5px; white-space: nowrap; }
+/* callouts */
+.note { border-left: 3px solid var(--shade); background: var(--shade-soft); padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 18px 0; max-width: 78ch; }
+.note.warn { border-color: var(--heat); background: var(--heat-soft); }
+.note.ok { border-color: var(--leaf); background: var(--leaf-soft); }
+.note b:first-child { font-family: var(--font-display); }
+.eq { font-family: var(--font-mono); font-size: 15px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; overflow-x: auto; margin: 16px 0; white-space: pre; line-height: 1.7; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.two > div { min-width: 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; }
+.card h4 { font-family: var(--font-display); margin: 0 0 6px; font-size: 16px; }
+.card p, .card ul { margin: 0; font-size: 14.5px; }
+.card ul { padding-left: 18px; }
+/* ladder switcher */
+.switch { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.switch button { font-family: var(--font-mono); font-size: 13px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
+.switch button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.switch button:focus-visible, .qa summary:focus-visible, nav.toc a:focus-visible { outline: 2px solid var(--shade); outline-offset: 2px; }
+#arch [data-on] { transition: opacity .2s; }
+#arch .off { opacity: 0; }
+#arch-say { font-size: 15px; min-height: 3.2em; margin: 10px 0 0; max-width: 80ch; }
+@media (prefers-reduced-motion: reduce) { #arch [data-on] { transition: none; } }
+/* viva */
+.qa { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; margin: 10px 0; }
+.qa summary { cursor: pointer; padding: 13px 16px; list-style: none; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: baseline; }
+.qa summary::-webkit-details-marker { display: none; }
+.qa summary .q { font-weight: 600; }
+.qa .tag { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--violet); background: var(--violet-soft); border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+.qa .a { padding: 0 16px 14px 16px; border-top: 1px dashed var(--line); padding-top: 12px; font-size: 15px; }
+.qa .a p { margin: 0 0 8px; }
+.qa[open] summary .q { color: var(--heat); }
+.tools { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0; }
+.tools button { font-family: var(--font-body); font-size: 14px; padding: 7px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
+.tools button:hover { background: var(--sunk); }
+dl.gloss { display: grid; grid-template-columns: minmax(110px, 200px) minmax(0, 1fr); gap: 8px 18px; font-size: 15px; }
+dl.gloss dt { font-family: var(--font-mono); font-size: 13.5px; font-weight: 500; }
+dl.gloss dd { margin: 0; color: var(--fg); }
+@media (max-width: 560px) { dl.gloss { grid-template-columns: minmax(0, 1fr); } dl.gloss dd { margin-bottom: 8px; } }
+.num-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 18px 0; }
+.num-strip div { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.num-strip b { display: block; font-family: var(--font-display); font-size: 24px; font-variant-numeric: tabular-nums; }
+.num-strip span { font-size: 13px; color: var(--muted); }
+footer { margin-top: 60px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--muted); }
+.small { font-size: .88rem; color: var(--muted); }
+pre { background: var(--sunk); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: .82rem; line-height: 1.55; }
+pre code { background: none; padding: 0; font-size: inherit; }
+</style>
+
+<!-- shared arrowheads -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="s-head"/></marker>
+    <marker id="ah-heat" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="s-heat"/></marker>
+    <marker id="ah-shade" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="s-shade"/></marker>
+  </defs>
+</svg>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contents">
+  <p class="toc-title">Contents</p>
+  <ol>
+    <li><a href="#big-picture">The big picture</a></li>
+    <li><a href="#data">1 · The dataset</a></li>
+    <li><a href="#solweig">2 · SOLWEIG labels</a></li>
+    <li><a href="#splits">3 · Splits and leakage</a></li>
+    <li><a href="#tensors">4 · From files to tensors</a></li>
+    <li><a href="#models">5 · The models</a></li>
+    <li><a href="#physics">6 · The physics in C4</a></li>
+    <li><a href="#training">7 · Training</a></li>
+    <li><a href="#evaluation">8 · Evaluation</a></li>
+    <li><a href="#results">9 · Results</a></li>
+    <li><a href="#limits">10 · Deviations and limits</a></li>
+    <li><a href="#handover">11 · Frontend handover</a></li>
+    <li><a href="#viva">12 · Viva practice</a></li>
+    <li><a href="#glossary">Glossary</a></li>
+  </ol>
+</nav>
+
+<main>
+<header class="hero">
+  <div class="eyebrow">MSAI deep learning project · Plaksha University · Stage 1, Freiburg</div>
+  <h1>PhysiHeat: how hot does a street feel, and can a neural network tell us in milliseconds?</h1>
+  <p class="lede">We train deep networks to reproduce a physics model of pedestrian heat stress (SOLWEIG) on a published German benchmark dataset. We compare them against a NeurIPS 2023 baseline retrained on exactly the same data, and add one idea at a time: attention, weather conditioning, a transformer and physics guidance. This page walks through the whole repository, from raw files to final metrics.</p>
+  <div class="status" aria-label="Project status on 3 December 2026">
+    <div class="st"><span class="pill p-done">Done</span><span class="what">Dataset and labels</span><span class="detail">45 areas, 28 days, 1,015 area-days simulated; checks passed on the HPC</span></div>
+    <div class="st"><span class="pill p-done">Done</span><span class="what">Baseline C0 (Schrodi 2023)</span><span class="detail">10 and 20 epochs. Test MAE 4.11 / 4.43 °C on unseen areas and heatwave days</span></div>
+    <div class="st"><span class="pill p-done">Done</span><span class="what">LightGBM</span><span class="detail">On the MacBook, CPU only. Test MAE 2.22 °C</span></div>
+    <div class="st"><span class="pill p-done">Done</span><span class="what">Our ladder C1–C4 (seed 0)</span><span class="detail">C4 test MAE 0.88 °C, 4.7× lower than the baseline</span></div>
+    <div class="st"><span class="pill p-queue">To do</span><span class="what">Seeds 1–2, C4 ablations, map export</span><span class="detail">Needed to confirm small gaps and to feed the website maps</span></div>
+    <div class="st"><span class="pill p-no">Not started</span><span class="what">Delhi transfer (Stage 2)</span><span class="detail">The pipeline exists in AGENTS.md; no Stage 1 model has been tested on Delhi yet</span></div>
+  </div>
+</header>
+
+<!-- ============================================================ -->
+<section id="big-picture">
+  <div class="kicker">Start here</div>
+  <h2>The big picture</h2>
+  <p><b>The problem.</b> On a hot day, what people feel on the street depends much more on <i>radiation</i> than on air temperature: direct sun, heat glowing off walls and pavement, and the cool relief of shade. The standard measure of this is <b>mean radiant temperature (Tmrt)</b>. A physics model called <b>SOLWEIG</b> can compute Tmrt for every square metre of a city. It is accurate but slow, because it traces sun and shade through 3-D geometry for every hour.</p>
+  <p><b>The idea.</b> Run SOLWEIG many times to make training data, then train a neural network to <i>emulate</i> it. Once trained, the network turns a map plus the hour's weather into a Tmrt map in about 12 ms, fast enough for interactive planning ("what if we plant trees here?").</p>
+  <p><b>The course requirement.</b> Train a deep model and compare it with a baseline from a research paper. Our baseline is the U-Net of <b>Schrodi et al. (NeurIPS 2023)</b>. Because they released no data or weights, we rebuilt their dataset setup from the public archive of <b>Briegel et al. (HTC-NN, GMD 2024)</b> and retrained their network on it.</p>
+
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 1000 200" role="img" aria-label="Pipeline: archive, prepare inputs, SOLWEIG, dataset, models, evaluation">
+      <g>
+        <rect class="s-sunk" x="8" y="30" width="148" height="96" rx="10"/>
+        <text class="s-t" x="22" y="58">HTC-NN archive</text>
+        <text class="s-t2" x="22" y="80">173 areas, 1 m pixels</text>
+        <text class="s-t2" x="22" y="98">Freiburg, hourly weather</text>
+        <text class="s-mono" x="22" y="150">Zenodo 7974307</text>
+      </g>
+      <g>
+        <rect class="s-box" x="176" y="30" width="148" height="96" rx="10"/>
+        <text class="s-t" x="190" y="58">Prepare inputs</text>
+        <text class="s-t2" x="190" y="80">estimate DEM, pick split</text>
+        <text class="s-t2" x="190" y="98">weather table (UTC)</text>
+        <text class="s-mono" x="190" y="150">10_freiburg_prepare.py</text>
+      </g>
+      <g>
+        <rect class="s-heat-soft" x="344" y="30" width="148" height="96" rx="10"/>
+        <text class="s-t" x="358" y="58">SOLWEIG</text>
+        <text class="s-t2" x="358" y="80">physics model makes</text>
+        <text class="s-t2" x="358" y="98">Tmrt, UTCI, shadow</text>
+        <text class="s-mono" x="358" y="150">11_freiburg_labels.py</text>
+      </g>
+      <g>
+        <rect class="s-box" x="512" y="30" width="148" height="96" rx="10"/>
+        <text class="s-t" x="526" y="58">Dataset</text>
+        <text class="s-t2" x="526" y="80">256 px patches, roofs</text>
+        <text class="s-t2" x="526" y="98">masked, z-scored</text>
+        <text class="s-mono" x="526" y="150">data/dataset.py</text>
+      </g>
+      <g>
+        <rect class="s-violet-soft" x="680" y="30" width="148" height="96" rx="10"/>
+        <text class="s-t" x="694" y="58">Models</text>
+        <text class="s-t2" x="694" y="80">LightGBM · C0 baseline</text>
+        <text class="s-t2" x="694" y="98">C1 → C4 (ours)</text>
+        <text class="s-mono" x="694" y="150">08_ / 09_train_*.py</text>
+      </g>
+      <g>
+        <rect class="s-leaf-soft" x="848" y="30" width="144" height="96" rx="10"/>
+        <text class="s-t" x="862" y="58">Evaluate</text>
+        <text class="s-t2" x="862" y="80">unseen areas and</text>
+        <text class="s-t2" x="862" y="98">heatwave days</text>
+        <text class="s-mono" x="862" y="150">evaluation/metrics.py</text>
+      </g>
+      <path class="s-line" d="M156 78 H174" marker-end="url(#ah)"/>
+      <path class="s-line" d="M324 78 H342" marker-end="url(#ah)"/>
+      <path class="s-line" d="M492 78 H510" marker-end="url(#ah)"/>
+      <path class="s-line" d="M660 78 H678" marker-end="url(#ah)"/>
+      <path class="s-line" d="M828 78 H846" marker-end="url(#ah)"/>
+      <text class="s-t2" x="344" y="188">on the MacBook GPU (Metal): about 45 min for all labels</text>
+      <text class="s-t2" x="680" y="188">on the Plaksha HPC (one GPU slice)</text>
+    </svg>
+    </div>
+    <figcaption>The whole repository in one line. Orange is where the physics runs, violet is the deep learning, green is where we score it. Each box names the script that does that step.</figcaption>
+  </figure>
+
+  <div class="num-strip">
+    <div><b>45</b><span>areas used (of 173), each 500 m × 500 m</span></div>
+    <div><b>28</b><span>simulated days, May–Sep 2019–2022</span></div>
+    <div><b>12</b><span>daylight hours per day (06–17 UTC)</span></div>
+    <div><b>9,240</b><span>training maps (35 areas × 22 days × 12 h)</span></div>
+    <div><b>250,000</b><span>pixels per map (1 m resolution)</span></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="data">
+  <div class="kicker">Part 1</div>
+  <h2>The dataset: Freiburg, from the baseline's own source</h2>
+  <p>The course asked for a baseline <i>and the dataset that baseline uses</i>. Schrodi et al. built their Tmrt network on Freiburg, Germany, using the same spatial data that Briegel et al. later published as the <b>HTC-NN archive</b> (Zenodo 7974307). We downloaded and audited it.</p>
+
+  <div class="tbl"><table>
+    <thead><tr><th>In the archive</th><th>Present?</th><th>What we did</th></tr></thead>
+    <tbody>
+      <tr><td>Map layers per area: building+ground surface (<code>r.DSM.GB</code>), tree heights (<code>r.DSM.V</code>), land cover (<code>r.LCC</code>), wall height and direction (<code>r.WH</code>, <code>r.WA</code>), 15 sky-view-factor maps</td><td>Yes, 173 areas, EPSG:25832, 1 m, 500 × 500 px</td><td>Used as they are</td></tr>
+      <tr><td>Hourly weather (<code>Forcing_UNet/*.csv</code>)</td><td>Yes, 2019–2022</td><td>Used, after checking its timing (below)</td></tr>
+      <tr><td>Ground elevation (<code>r.DEM</code>)</td><td>Only 1 of 173 areas</td><td>Estimated for the other 172 (below)</td></tr>
+      <tr><td>SOLWEIG Tmrt labels</td><td><b>No</b></td><td>Regenerated ourselves with SOLWEIG (Part 2)</td></tr>
+      <tr><td>Training code</td><td>No (HTC-NN has prediction code only)</td><td>Ported Schrodi et al.'s <code>train_tmrt.py</code> from their GitHub</td></tr>
+      <tr><td>Street-sensor measurements</td><td>No (on request)</td><td>Not needed: we benchmark emulators against SOLWEIG</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>What the network sees</h3>
+  <p>Each training example answers one question: <i>for this area, at this hour, what is Tmrt at every pixel?</i> The inputs come in three kinds: map layers that never change, one map that changes every hour (shadow), and nine weather numbers for the hour.</p>
+
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 1000 390" role="img" aria-label="Inputs: static map layers, hourly shadow map and nine weather values feed the model, which outputs a Tmrt map">
+      <text class="s-t" x="16" y="26">Map layers (same every hour)</text>
+      <rect class="s-sunk" x="16" y="40" width="330" height="40" rx="6"/><text class="s-t" x="30" y="65">Building height</text><text class="s-mono" x="230" y="65">bldg_h · m</text>
+      <rect class="s-leaf-soft" x="16" y="88" width="330" height="40" rx="6"/><text class="s-t" x="30" y="113">Tree canopy height</text><text class="s-mono" x="230" y="113">canopy_h · m</text>
+      <rect class="s-sunk" x="16" y="136" width="330" height="40" rx="6"/><text class="s-t" x="30" y="161">Wall height, wall direction</text><text class="s-mono" x="230" y="161">m, degrees</text>
+      <rect class="s-shade-soft" x="16" y="184" width="330" height="40" rx="6"/><text class="s-t" x="30" y="209">Sky view factor × 10</text><text class="s-mono" x="220" y="209">0 = no sky, 1 = all</text>
+      <rect class="s-sunk" x="16" y="232" width="330" height="40" rx="6"/><text class="s-t" x="30" y="257">Land cover</text><text class="s-mono" x="160" y="257">paved, grass, soil, water</text>
+      <rect class="s-box" x="16" y="280" width="330" height="40" rx="6" stroke-dasharray="5 4"/><text class="s-t" x="30" y="305">Ground elevation, absolute DSM</text><text class="s-mono" x="282" y="305">C0 only</text>
+
+      <text class="s-t" x="390" y="26">Changes every hour</text>
+      <rect class="s-heat-soft" x="390" y="40" width="270" height="56" rx="6"/>
+      <text class="s-t" x="404" y="63">Shadow map</text>
+      <text class="s-t2" x="404" y="84">1 = sunlit, 0 = shade · C4, LightGBM</text>
+      <rect class="s-box" x="390" y="112" width="270" height="208" rx="6"/>
+      <text class="s-t" x="404" y="136">Weather: 9 numbers</text>
+      <text class="s-t2" x="404" y="160">air temperature Ta (°C)</text>
+      <text class="s-t2" x="404" y="180">relative humidity RH (%)</text>
+      <text class="s-t2" x="404" y="200">global radiation Kdown (W/m²)</text>
+      <text class="s-t2" x="404" y="220">wind speed, wind direction</text>
+      <text class="s-t2" x="404" y="240">rain (mm/h), pressure</text>
+      <text class="s-t2" x="404" y="260">sun elevation, sun azimuth</text>
+      <text class="s-mono" x="404" y="300">one value per area-hour</text>
+
+      <path class="s-line" d="M350 180 H700" marker-end="url(#ah)"/>
+      <path class="s-line" d="M664 68 C690 68, 690 160, 702 168" marker-end="url(#ah)"/>
+      <path class="s-line" d="M664 216 C690 216, 690 196, 702 190" marker-end="url(#ah)"/>
+      <rect class="s-violet-soft" x="704" y="140" width="110" height="80" rx="10"/>
+      <text class="s-t" x="722" y="176">Network</text>
+      <text class="s-t2" x="722" y="198">U-Net</text>
+      <path class="s-line" d="M814 180 H846" marker-end="url(#ah-heat)"/>
+      <rect class="s-heat-soft" x="848" y="120" width="140" height="120" rx="8"/>
+      <text class="s-t" x="862" y="150">Tmrt map</text>
+      <text class="s-t2" x="862" y="174">°C at each 1 m</text>
+      <text class="s-t2" x="862" y="192">pixel, 500 × 500</text>
+      <text class="s-t2" x="862" y="214">roofs masked out</text>
+      <text class="s-t2" x="16" y="362">Our models (C1–C4) get 14 layers + 4 land-cover one-hot channels; C4 adds the shadow map; CoordConv adds x, y.</text>
+      <text class="s-t2" x="16" y="382">The baseline (C0) gets its paper's 16 channels: DEM, DSM, trees, land-cover code, walls, 10 SVFs; weather goes in raw.</text>
+    </svg>
+    </div>
+    <figcaption>One training example. Grey layers describe buildings, green describes trees, blue describes the sky, and orange describes the sun on this particular hour.</figcaption>
+  </figure>
+
+  <h3>The words you will be asked about</h3>
+  <div class="two">
+    <div class="card"><h4>DSM, DEM, CDSM</h4><p><b>DEM</b>: height of bare ground. <b>DSM</b>: height of the top surface (ground + buildings). <b>CDSM</b>: tree canopy height. Building height = DSM − DEM.</p></div>
+    <div class="card"><h4>Sky view factor (SVF)</h4><p>The fraction of the sky dome visible from a pixel. In a narrow street it is low, so less sky cooling and more heat from walls. Ten maps: total plus four compass directions, each for buildings and for trees.</p></div>
+    <div class="card"><h4>Wall height and aspect</h4><p>Where walls are and which way they face. Sunlit walls re-radiate heat into the street, so a south-facing wall matters in the afternoon.</p></div>
+    <div class="card"><h4>Land cover</h4><p>Paved, building, grass, bare soil, water (UMEP codes 0–7). Grass and water stay cooler and reflect differently than asphalt.</p></div>
+  </div>
+
+  <h3>Two problems we had to solve</h3>
+  <p><b>Missing ground elevation.</b> SOLWEIG needs to know how tall each building is above the ground. The archive gives ground elevation for only 1 of 173 areas. We estimated it: every building pixel takes the elevation of the nearest ground pixel, then a light blur. On the one area with a real DEM the error is 0.07 m, and the mean building height comes out at 6.94 m against the true 6.93 m (<code>data/freiburg.py</code>, <code>estimate_dem</code>).</p>
+  <p><b>Timing of the weather.</b> The archive's timestamps turned out to be <b>UTC</b>, and its radiation value is the mean over the hour <i>ending</i> at the stamp. We proved this by checking that the archive's own sun-elevation column matches the true sun position at that UTC time to within 0.06°. SOLWEIG also treats a timestamp as the end of the interval, so for Freiburg no shift is needed. For Delhi, where ERA5 rows are stamped mid-hour, we add 30 minutes. Getting this wrong puts the sun in the wrong place and errors of 1.4–6.2 °C appear (we measured this on Delhi).</p>
+</section>
+
+<!-- ============================================================ -->
+<section id="solweig">
+  <div class="kicker">Part 2</div>
+  <h2>SOLWEIG: where the labels come from</h2>
+  <p>Since the archive has no Tmrt maps, we produced them. For each area and hour, SOLWEIG works out every source of radiation that reaches a standing person. It casts shadows from buildings and trees, then converts the total radiation into one temperature: Tmrt.</p>
+
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 1000 380" role="img" aria-label="Radiation reaching a person: direct sun, diffuse sky, reflected and longwave from walls and ground, shade from a tree">
+      <!-- ground -->
+      <rect class="s-sunk" x="20" y="300" width="560" height="22"/>
+      <text class="s-t2" x="30" y="345">ground: paved / grass, emits longwave heat upward</text>
+      <!-- building -->
+      <rect class="s-sunk" x="440" y="110" width="140" height="190"/>
+      <text class="s-t2" x="460" y="140">building</text>
+      <text class="s-mono" x="460" y="160">bldg_h, wall_aspect</text>
+      <!-- tree -->
+      <ellipse class="s-leaf-soft" cx="150" cy="170" rx="70" ry="48"/>
+      <rect class="s-leaf" x="144" y="214" width="12" height="86"/>
+      <text class="s-t2 t-leaf" x="105" y="174">tree canopy</text>
+      <!-- shade patch -->
+      <rect class="s-shade-soft" x="70" y="300" width="130" height="10"/>
+      <text class="s-t2 t-shade" x="74" y="292">shade</text>
+      <!-- sun -->
+      <circle class="s-heat" cx="270" cy="40" r="20"/>
+      <text class="s-t t-heat" x="300" y="34">sun</text>
+      <text class="s-mono" x="300" y="52">elevation, azimuth</text>
+      <!-- person -->
+      <circle class="s-box" cx="330" cy="225" r="11"/>
+      <path class="s-line" d="M330 236 V270 M330 248 L316 262 M330 248 L344 262 M330 270 L320 298 M330 270 L340 298"/>
+      <!-- direct -->
+      <path class="k-heat" d="M282 58 L322 208" stroke-width="2.6" fill="none" marker-end="url(#ah-heat)"/>
+      <text class="s-t2 t-heat" x="196" y="110">direct sun</text>
+      <!-- diffuse -->
+      <path class="k-shade" d="M380 70 L342 210" stroke-width="1.8" stroke-dasharray="4 4" fill="none" marker-end="url(#ah-shade)"/>
+      <text class="s-t2 t-shade" x="378" y="64">diffuse sky light</text>
+      <!-- wall -->
+      <path class="k-heat" d="M438 230 L350 232" stroke-width="1.8" stroke-dasharray="2 4" fill="none" marker-end="url(#ah-heat)"/>
+      <text class="s-t2" x="360" y="222">hot wall</text>
+      <!-- ground up -->
+      <path class="k-heat" d="M300 298 L322 272" stroke-width="1.8" stroke-dasharray="2 4" fill="none" marker-end="url(#ah-heat)"/>
+      <!-- right side explanation -->
+      <rect class="s-box" x="610" y="20" width="370" height="150" rx="10"/>
+      <text class="s-t" x="628" y="48">1. Add up radiation from 6 directions</text>
+      <text class="s-t2" x="628" y="72">shortwave K (sunlight: direct, diffuse, reflected)</text>
+      <text class="s-t2" x="628" y="92">longwave L (heat glow from sky, walls, ground)</text>
+      <text class="s-t2" x="628" y="112">each weighted by how a standing body faces it</text>
+      <text class="s-mono" x="628" y="140">S = 0.70·Σ K·F + 0.97·Σ L·F</text>
+      <text class="s-mono" x="628" y="158">Tmrt = (S / (0.97 σ))^¼ − 273.15</text>
+      <rect class="s-heat-soft" x="610" y="186" width="370" height="76" rx="10"/>
+      <text class="s-t" x="628" y="214">2. Tmrt: the "felt radiation" temperature</text>
+      <text class="s-t2" x="628" y="238">sun on a summer day: 60–70 °C · shade: 35–40 °C</text>
+      <rect class="s-box" x="610" y="278" width="370" height="84" rx="10"/>
+      <text class="s-t" x="628" y="306">3. UTCI: the "feels-like" index</text>
+      <text class="s-t2" x="628" y="330">UTCI = f(air temp, Tmrt, wind, humidity)</text>
+      <text class="s-t2" x="628" y="350">above 32 °C strong, above 38 °C very strong stress</text>
+    </svg>
+    </div>
+    <figcaption>What SOLWEIG computes for each pixel and hour. Shade from the tree removes the direct-sun arrow, which is why a tree can drop Tmrt by 20–30 °C while air temperature hardly changes.</figcaption>
+  </figure>
+
+  <h3>How we ran it</h3>
+  <ul>
+    <li><b>Version:</b> <code>solweig 0.1.0b104</code>, a fast Rust/GPU rewrite of the UMEP SOLWEIG model, pinned because it is a beta.</li>
+    <li><b>Call:</b> <code>SurfaceData.prepare(dsm, dem, cdsm, land_cover, dsm_relative=False, cdsm_relative=True)</code>. <code>cdsm_relative=True</code> is essential: with <code>False</code>, trees silently cast no shade at all.</li>
+    <li><b>Tree-shade guard:</b> after each day we check that the mean shadow under tall canopy at 09:00 is below 0.75. If trees cast no shade, the run fails instead of producing bad labels.</li>
+    <li><b>Scale:</b> 1,015 area-days × 12 hours on the MacBook GPU, about 7 s per area to set up and 2.3 s per area-day. The full set took about 45 minutes and is 8.7 GB.</li>
+    <li><b>Storage trick:</b> labels keep 10 of 23 float mantissa bits. The maximum error this adds is 0.03 °C and files are 45 % smaller.</li>
+    <li><b>Known quirk:</b> SOLWEIG caps Tmrt at exactly 80 °C, so we also report every metric with those pixels left out.</li>
+  </ul>
+  <div class="note"><b>Why labels from a model, not measurements?</b> We are building an <i>emulator</i>: the target is "what SOLWEIG would say", so SOLWEIG output is the ground truth by definition. Our models therefore inherit SOLWEIG's own errors, and the report must say so. HTC-NN's 6.18 K error is measured against street sensors, a different question that needs sensor data, which is not public.</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="splits">
+  <div class="kicker">Part 3</div>
+  <h2>Splits: proving the model generalises</h2>
+  <p>The worst mistake in this kind of project is testing on pixels that sit next to training pixels from the same map: the model would just memorise. We hold out <b>whole areas</b> (new places) and <b>whole days</b> (new weather), and score every combination.</p>
+
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 1000 330" role="img" aria-label="Split grid of areas by days: train, validation, test, test_space, test_time cells">
+      <text class="s-t2" x="200" y="22">22 train days</text>
+      <text class="s-t2" x="560" y="22">3 val days</text>
+      <text class="s-t2" x="680" y="22">3 test days (heatwaves)</text>
+      <text class="s-t2" x="860" y="22">6 buffer days</text>
+      <text class="s-t" x="12" y="100">35 train</text><text class="s-t2" x="12" y="120">areas</text>
+      <text class="s-t" x="12" y="198">5 val</text><text class="s-t2" x="12" y="216">areas</text>
+      <text class="s-t" x="12" y="270">5 test</text><text class="s-t2" x="12" y="288">areas</text>
+      <!-- row train -->
+      <rect class="s-violet-soft" x="110" y="36" width="430" height="130" rx="6"/>
+      <text class="s-t" x="130" y="92">TRAIN</text><text class="s-t2" x="130" y="116">9,240 maps · the model learns here</text>
+      <rect class="s-sunk" x="548" y="36" width="112" height="130" rx="6"/><text class="s-t2" x="566" y="106">not used</text>
+      <rect class="s-amber-soft" x="668" y="36" width="172" height="130" rx="6"/>
+      <text class="s-t" x="684" y="88">test_time</text><text class="s-t2" x="684" y="110">1,260 maps</text><text class="s-t2" x="684" y="130">known places,</text><text class="s-t2" x="684" y="148">new weather</text>
+      <!-- row val -->
+      <rect class="s-sunk" x="110" y="174" width="430" height="56" rx="6"/><text class="s-t2" x="130" y="207">not used</text>
+      <rect class="s-shade-soft" x="548" y="174" width="112" height="56" rx="6"/><text class="s-t" x="560" y="200">VAL</text><text class="s-t2" x="560" y="220">180 maps</text>
+      <rect class="s-sunk" x="668" y="174" width="172" height="56" rx="6"/><text class="s-t2" x="684" y="207">not used</text>
+      <!-- row test -->
+      <rect class="s-leaf-soft" x="110" y="238" width="430" height="70" rx="6"/>
+      <text class="s-t" x="130" y="266">test_space</text><text class="s-t2" x="130" y="288">1,320 maps · new places, familiar weather</text>
+      <rect class="s-sunk" x="548" y="238" width="112" height="70" rx="6"/><text class="s-t2" x="566" y="278">not used</text>
+      <rect class="s-heat-soft" x="668" y="238" width="172" height="70" rx="6"/>
+      <text class="s-t t-heat" x="684" y="264">TEST</text><text class="s-t2" x="684" y="284">180 maps · new places</text><text class="s-t2" x="684" y="300">and heatwaves: headline</text>
+      <!-- buffer -->
+      <rect class="s-box" x="848" y="36" width="140" height="272" rx="6" stroke-dasharray="5 4"/>
+      <text class="s-t2" x="862" y="150">excluded</text><text class="s-t2" x="862" y="170">everywhere: the</text><text class="s-t2" x="862" y="190">day before and</text><text class="s-t2" x="862" y="210">after each test day</text>
+    </svg>
+    </div>
+    <figcaption>Rows are places, columns are days. A cell is "map hours of those areas on those days". Training only ever touches the violet cell. The orange TEST cell is the hardest question: a place the model has never seen, on a heatwave day it has never seen.</figcaption>
+  </figure>
+
+  <ul>
+    <li><b>Test areas:</b> exactly Schrodi et al.'s 5 test areas (new, medium and old residential, industrial, dense centre), so our baseline faces the same places as theirs.</li>
+    <li><b>Train areas:</b> 35 of their 56 training areas. The other 21 are not in the public archive.</li>
+    <li><b>Validation areas:</b> 5 extra areas with at least 5 % buildings, chosen with a fixed seed. Schrodi et al. had no validation set and watched test error during training; we never touch test until the end.</li>
+    <li><b>Days:</b> the 3 hottest non-adjacent days of May–Sep 2019–2022 are test days (24 Jul 2019, 31 Jul 2020, 4 Aug 2022). The days either side are thrown away, because weather on consecutive days is almost the same. Train and val days are picked by <i>farthest-point sampling</i> on daily maximum temperature and radiation, which covers cool cloudy days as well as hot clear ones.</li>
+    <li><b>Enforced in code:</b> <code>dataset.assert_no_leak</code> stops a run if any training sample uses a held-out area, day or buffer day. Normalisation statistics are fitted on training data only.</li>
+  </ul>
+</section>
+
+<!-- ============================================================ -->
+<section id="tensors">
+  <div class="kicker">Part 4</div>
+  <h2>From files to tensors</h2>
+  <p><code>src/physiheat/data/dataset.py</code> turns files on disk into batches. One <b>sample</b> is one area × day × hour.</p>
+  <div class="two">
+    <div class="card"><h4>Training: random 256 px patches</h4><p>A 256 × 256 window is cut from the 500 × 500 map, keeping windows that contain at least 20 % open ground. New windows are drawn every epoch from a seeded generator, so runs are reproducible.</p></div>
+    <div class="card"><h4>Evaluation: the whole tile</h4><p>Test maps are scored at full 500 × 500 size; the networks pad internally to a multiple of 8. We also score Schrodi's own protocol (resize to 256 px) to compare like with like.</p></div>
+    <div class="card"><h4>The mask</h4><p>Pixels on roofs are removed from every loss and metric, because no pedestrian stands there. Non-finite labels are removed too.</p></div>
+    <div class="card"><h4>No flips or rotations</h4><p>Normal image augmentation would break the physics: flip a map and the shadows point the wrong way for the sun azimuth in the weather vector.</p></div>
+  </div>
+  <p><b>Normalisation.</b> Each input layer and weather value is z-scored, (x − mean) / std, using statistics from the training cell only. Labels stay in °C, so losses and metrics read directly in degrees. The baseline C0 follows its paper instead: raw weather values, and its own standardisation of selected channels.</p>
+</section>
+
+<!-- ============================================================ -->
+<section id="models">
+  <div class="kicker">Part 5</div>
+  <h2>The models: one baseline, one ladder</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Name</th><th>Role</th><th>What it is</th></tr></thead>
+    <tbody>
+      <tr><td><b>LightGBM</b></td><td>Classical sanity check</td><td>Gradient-boosted trees that predict one pixel at a time from that pixel's 17 layers, its shadow value and the 9 weather values. It gets the shadow value but cannot see neighbours, so effects such as heat radiated by a nearby sunlit wall must be learned from that pixel's own layers. Trained on 500 random pixels per training map, 400 rounds, L1 objective.</td></tr>
+      <tr><td><b>C0</b></td><td>Paper baseline</td><td>The ConvEncoderDecoder of Schrodi et al. 2023, ported line by line: 4 encoder blocks with weight-norm convolutions, batch norm and ReLU; weather passed through a fully connected layer and added at the bottleneck; 3 transposed-convolution decoder steps with skips. 3.29 M parameters.</td></tr>
+      <tr><td><b>C1 → C4</b></td><td>Our model, built in steps</td><td>A U-Net (base width 32) where each rung adds exactly one idea, so we can say which idea helped. C4 is the full model.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Explore the ladder</h3>
+  <p>Pick a configuration to see which parts of the network it uses. The diagram is a schematic: C0 has the same U shape but its own widths and layers.</p>
+  <div class="switch" role="group" aria-label="Choose configuration">
+    <button type="button" data-c="0" aria-pressed="false">C0 baseline</button>
+    <button type="button" data-c="1" aria-pressed="false">C1 attention</button>
+    <button type="button" data-c="2" aria-pressed="false">C2 FiLM</button>
+    <button type="button" data-c="3" aria-pressed="false">C3 transformer</button>
+    <button type="button" data-c="4" aria-pressed="true">C4 physics</button>
+  </div>
+  <figure>
+    <div class="scroll">
+    <svg id="arch" viewBox="0 0 1000 460" role="img" aria-label="U-Net architecture with the components each configuration adds">
+      <!-- inputs -->
+      <rect class="s-sunk" x="10" y="34" width="120" height="70" rx="8"/>
+      <text class="s-t" x="22" y="60">Inputs</text><text class="s-t2" x="22" y="80">map layers</text>
+      <g data-on="1 2 3 4"><text class="s-t2 t-violet" x="22" y="98">+ x, y coords</text></g>
+      <g data-on="4"><rect class="s-heat-soft" x="10" y="112" width="120" height="40" rx="8"/><text class="s-t2 t-heat" x="22" y="137">+ shadow map</text></g>
+      <path class="s-line" d="M130 69 H158" marker-end="url(#ah)"/>
+      <!-- encoder -->
+      <rect class="s-box" x="160" y="44" width="150" height="50" rx="8"/><text class="s-t" x="174" y="68">Conv block</text><text class="s-t2" x="174" y="86">full size</text>
+      <rect class="s-box" x="200" y="136" width="150" height="50" rx="8"/><text class="s-t" x="214" y="160">Conv block</text><text class="s-t2" x="214" y="178">½ size</text>
+      <rect class="s-box" x="240" y="228" width="150" height="50" rx="8"/><text class="s-t" x="254" y="252">Conv block</text><text class="s-t2" x="254" y="270">¼ size</text>
+      <path class="s-line" d="M235 94 V134" marker-end="url(#ah)"/><text class="s-mono" x="160" y="118">pool</text>
+      <path class="s-line" d="M275 186 V226" marker-end="url(#ah)"/><text class="s-mono" x="200" y="210">pool</text>
+      <path class="s-line" d="M315 278 V318" marker-end="url(#ah)"/><text class="s-mono" x="240" y="302">pool</text>
+      <!-- bottleneck -->
+      <rect class="s-box" x="330" y="320" width="340" height="62" rx="10"/>
+      <text class="s-t" x="346" y="346">Bottleneck · ⅛ size (each cell = 8 × 8 m)</text>
+      <g data-on="3 4"><text class="s-t2 t-violet" x="346" y="368">+ 2 transformer layers: every cell attends to every other</text></g>
+      <g data-on="0 1"><text class="s-t2 t-shade" x="346" y="368">+ weather: FC(9) added once here</text></g>
+      <!-- decoder -->
+      <rect class="s-box" x="610" y="228" width="150" height="50" rx="8"/><text class="s-t" x="624" y="252">Up block</text><text class="s-t2" x="624" y="270">¼ size</text>
+      <rect class="s-box" x="650" y="136" width="150" height="50" rx="8"/><text class="s-t" x="664" y="160">Up block</text><text class="s-t2" x="664" y="178">½ size</text>
+      <rect class="s-box" x="690" y="44" width="150" height="50" rx="8"/><text class="s-t" x="704" y="68">Up block</text><text class="s-t2" x="704" y="86">full size</text>
+      <path class="s-line" d="M670 320 L700 280" marker-end="url(#ah)"/>
+      <path class="s-line" d="M725 228 V188" marker-end="url(#ah)"/>
+      <path class="s-line" d="M765 136 V96" marker-end="url(#ah)"/>
+      <!-- skips -->
+      <path class="s-dash" d="M310 62 H688" marker-end="url(#ah)"/>
+      <path class="s-dash" d="M350 154 H648" marker-end="url(#ah)"/>
+      <path class="s-dash" d="M390 246 H608" marker-end="url(#ah)"/>
+      <text class="s-mono" x="440" y="56">skip connection</text>
+      <g data-on="1 2 3 4">
+        <rect class="s-violet-soft" x="470" y="48" width="70" height="26" rx="13"/><text class="s-mono t-violet" x="482" y="66">gate</text>
+        <rect class="s-violet-soft" x="470" y="140" width="70" height="26" rx="13"/><text class="s-mono t-violet" x="482" y="158">gate</text>
+        <rect class="s-violet-soft" x="470" y="232" width="70" height="26" rx="13"/><text class="s-mono t-violet" x="482" y="250">gate</text>
+        <text class="s-t2 t-violet" x="160" y="30">CBAM attention inside every block</text>
+      </g>
+      <!-- output -->
+      <path class="s-line" d="M840 69 H868" marker-end="url(#ah)"/>
+      <rect class="s-heat-soft" x="870" y="34" width="120" height="70" rx="8"/>
+      <text class="s-t" x="884" y="60">Tmrt</text><text class="s-t2" x="884" y="80">°C per pixel</text>
+      <g data-on="4">
+        <rect class="s-amber-soft" x="860" y="120" width="134" height="76" rx="8"/>
+        <text class="s-t2 t-amber" x="872" y="142">output =</text>
+        <text class="s-t2 t-amber" x="872" y="160">physics prior</text>
+        <text class="s-t2 t-amber" x="872" y="178">+ network residual</text>
+        <path class="s-line" d="M928 120 V106" marker-end="url(#ah)"/>
+      </g>
+      <!-- FiLM bus -->
+      <g data-on="2 3 4">
+        <rect class="s-shade-soft" x="160" y="404" width="680" height="40" rx="8"/>
+        <text class="s-t t-shade" x="178" y="429">Weather (9) → FiLM: scale γ and shift β the features of all 7 blocks</text>
+      </g>
+      <g data-on="0 1">
+        <rect class="s-shade-soft" x="380" y="404" width="240" height="40" rx="8"/>
+        <text class="s-t t-shade" x="398" y="429">Weather (9 values)</text>
+        <path class="k-shade" d="M500 404 V384" stroke-width="1.6" fill="none" marker-end="url(#ah-shade)"/>
+      </g>
+      <g data-on="4"><text class="s-t2 t-amber" x="860" y="226">Loss: Huber + shadow-</text><text class="s-t2 t-amber" x="860" y="244">edge gradient + heat tail</text></g>
+      <g data-on="0 1 2 3"><text class="s-t2" x="860" y="226">Loss: L1 (mean</text><text class="s-t2" x="860" y="244">absolute error)</text></g>
+    </svg>
+    </div>
+    <p id="arch-say" aria-live="polite"></p>
+  </figure>
+
+  <div class="tbl"><table>
+    <thead><tr><th>Rung</th><th>Adds</th><th>Why it should help</th><th>Source of the idea</th></tr></thead>
+    <tbody>
+      <tr><td><b>C1</b></td><td>Attention gates on skips, CBAM in every block, CoordConv (x, y channels)</td><td>Lets the network weight the pixels that matter, such as wall feet and canopy edges, and know where in the tile it is</td><td>Oktay 2018, Woo 2018, Liu 2018</td></tr>
+      <tr><td><b>C2</b></td><td>FiLM: weather scales and shifts features at all 7 levels (replaces the single bottleneck injection)</td><td>The sun's angle changes how geometry matters at every scale, from one tree to a whole street</td><td>Perez 2018; GSM-UTCI 2025</td></tr>
+      <tr><td><b>C3</b></td><td>2 transformer layers at the ⅛ bottleneck, with sine/cosine positions</td><td>Low morning sun casts shadows 80–150 m long, beyond a CNN's reach; self-attention links far-apart cells</td><td>ViT 2021, TransUNet 2021</td></tr>
+      <tr><td><b>C4</b></td><td>Shadow map input + residual on a physics prior + composite loss</td><td>Hands the network the geometry it should not have to learn, and starts it from a physically sensible answer</td><td>Ours (AGENTS.md §4)</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ============================================================ -->
+<section id="physics">
+  <div class="kicker">Part 6</div>
+  <h2>The physics in C4, exactly</h2>
+  <p>"Physics-guided" here means three concrete things. None of them is a hard physical constraint (no conservation law is enforced); they guide the network softly.</p>
+
+  <h3>1. A shadow channel</h3>
+  <p>The hourly shadow map (1 = sunlit, 0 = shaded, partial values under trees) is given as an input. It comes from SOLWEIG's shadow-casting step, which depends only on geometry and sun position, not on Tmrt. It is the single strongest cue for Tmrt.</p>
+
+  <h3>2. A residual on a two-state prior</h3>
+  <div class="eq">Tmrt_prior = Ta + shadow · k_sun · (Kdown / 1000) + (1 − shadow) · k_shade
+Tmrt_pred  = Tmrt_prior + network_output</div>
+  <p>The prior says: in shade, Tmrt is close to air temperature (plus a constant); in sun, add an amount proportional to solar radiation. <code>k_sun</code> and <code>k_shade</code> are fitted by least squares on training maps only (<code>models/physics_prior.py</code>). The network's last layer starts at zero, so on step one the prediction <i>is</i> the prior, and the network only learns the correction: wall heat, sky view, reflections.</p>
+
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 800 260" role="img" aria-label="Illustrative profile across a shadow edge: prior is a step, SOLWEIG is smoother, residual is the gap">
+      <line class="s-line" x1="60" y1="210" x2="760" y2="210"/>
+      <line class="s-line" x1="60" y1="20" x2="60" y2="210"/>
+      <text class="s-t2" x="68" y="236">walking from sunlit street (left) into tree shade (right) →</text>
+      <text class="s-t2" x="10" y="20">Tmrt</text>
+      <rect class="s-shade-soft" x="420" y="20" width="340" height="190" opacity=".55"/>
+      <text class="s-t2 t-shade" x="600" y="40">shade</text>
+      <text class="s-t2 t-heat" x="80" y="40">sun</text>
+      <!-- prior step -->
+      <path class="k-heat" d="M60 70 H420 V170 H760" stroke-width="2.4" fill="none" stroke-dasharray="7 5"/>
+      <text class="s-t2 t-heat" x="160" y="64">prior: step at the shadow edge</text>
+      <!-- solweig -->
+      <path class="s-line" d="M60 82 C150 80, 300 60, 380 66 C410 70, 430 140, 470 152 C560 168, 660 160, 760 158" stroke-width="2.6" style="stroke: var(--fg)"/>
+      <text class="s-t2" x="470" y="140" style="fill: var(--fg)">SOLWEIG (truth)</text>
+      <!-- residual arrows -->
+      <path class="k-violet" d="M300 70 V61" stroke-width="2" fill="none"/>
+      <path class="k-violet" d="M640 170 V161" stroke-width="2" fill="none"/>
+      <text class="s-t2 t-violet" x="560" y="194">network learns only this gap</text>
+    </svg>
+    </div>
+    <figcaption>Illustrative, not measured data. The prior gets the big sun/shade jump right for free. The network spends its capacity on the smaller effects, like heat from a sunlit wall near the edge or partial shade under a thin canopy.</figcaption>
+  </figure>
+
+  <h3>3. A composite loss</h3>
+  <div class="eq">loss = Huber(pred, true)
+     + 0.5 · |∇pred − ∇true|, with differences across a shadow edge counted 5×
+     + 0.5 · L1 on pixels where true Tmrt ≥ 60 °C</div>
+  <ul>
+    <li><b>Huber</b> behaves like L2 for small errors and L1 for large ones, so a few extreme pixels don't dominate.</li>
+    <li><b>The gradient term</b> compares the change between neighbouring pixels. Weighting it at shadow edges keeps sun/shade boundaries sharp instead of blurred.</li>
+    <li><b>The heat-tail term</b> adds weight on the hottest pixels, the ones that matter most for health and that plain losses under-fit.</li>
+  </ul>
+  <div class="note"><b>Ablations test each piece.</b> <code>--no-shadow</code> removes the shadow channel <i>and</i> the prior (the prior is built from shadow, so leaving it in would leak the shadow back in). <code>--no-residual</code> removes the prior only. <code>--loss l1</code> swaps the composite loss for plain L1. <code>--no-landcover</code> removes the land-cover channels.</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="training">
+  <div class="kicker">Part 7</div>
+  <h2>Training</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Setting</th><th>C0 baseline</th><th>C1–C4 (ours)</th></tr></thead>
+    <tbody>
+      <tr><td>Optimiser</td><td>Adam, lr 1e-3, exponential decay 0.9999 per step (their recipe)</td><td>AdamW, lr 1e-3, constant</td></tr>
+      <tr><td>Batch × patch</td><td>32 × 256 px</td><td>16 × 256 px</td></tr>
+      <tr><td>Epochs</td><td>10 (their default), plus a 20-epoch run for fairness</td><td>20</td></tr>
+      <tr><td>Width</td><td>dimension 64 (their default)</td><td>base 32</td></tr>
+      <tr><td>Loss</td><td>L1 on open ground</td><td>L1 (C1–C3), composite (C4)</td></tr>
+      <tr><td>Checkpoint used for test</td><td colspan="2"><code>best.pt</code>, the epoch with the lowest validation MAE; <code>last.pt</code> is saved every epoch for resuming</td></tr>
+      <tr><td>Seeds</td><td colspan="2">Seed 0 finished for every model. Seeds 1 and 2 are planned, to report mean ± standard deviation.</td></tr>
+      <tr><td>Time per epoch</td><td>≈ 100 s</td><td>143 s (C1), 150 s (C2), 169 s (C3), 172 s (C4)</td></tr>
+    </tbody>
+  </table></div>
+  <p><b>Where it runs.</b> On the Plaksha HPC, one 24 GB slice of an NVIDIA RTX PRO 6000 Blackwell GPU, Slurm account <code>msai-ai-dl</code>, 4 h per job, one GPU per user at a time. The labels are on <code>/scratch</code>; run folders are in <code>~/physiheat-runs/</code>. C0 took 100 s per epoch. A job that hits the time limit resumes from <code>last.pt</code> with weights, optimiser, learning-rate schedule and epoch.</p>
+  <div class="note warn"><b>Be ready for this question.</b> The C0 and C1–C4 recipes differ in more than architecture: optimiser, batch size, width and epochs. C0 keeps its paper's recipe on purpose, because that is what "the baseline" means. The 20-epoch C0 run removes the epoch difference; it improved validation but not the heatwave test. The other differences remain and should be stated.</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="evaluation">
+  <div class="kicker">Part 8</div>
+  <h2>Evaluation: how a run is scored</h2>
+  <p>After training, <code>09_train_unet.py</code> loads <code>best.pt</code> and predicts every held-out map at full size. All metrics are computed on open-ground pixels only, in °C, and written to <code>metrics_&lt;config&gt;_tmrt.json</code>.</p>
+  <div class="two">
+    <div class="card"><h4>Headline metrics</h4><ul><li><b>MAE</b>: average absolute error</li><li><b>RMSE</b>: punishes large errors more</li><li><b>Bias (MBE)</b>: mean of pred − true; negative = too cool</li><li><b>R²</b>: share of variance explained</li></ul></div>
+    <div class="card"><h4>Breakdowns</h4><ul><li>by hour of day</li><li>sunlit (shadow ≥ 0.9) vs shaded (≤ 0.1)</li><li>heat tail: true Tmrt ≥ 60 °C</li><li>without SOLWEIG's 80 °C capped pixels</li></ul></div>
+    <div class="card"><h4>Comparability</h4><ul><li><code>schrodi_protocol_256px</code>: resize to 256 px like their test code</li><li>three cells: test, test_space, test_time</li><li>inference time in ms per tile</li></ul></div>
+  </div>
+  <p><b>Why MAE and RMSE both?</b> If RMSE is much larger than MAE, the error is concentrated in a few badly wrong pixels rather than spread evenly. For C0–C3, RMSE is 1.7–2.5 × MAE on the test cell: a minority of pixels is badly wrong, most likely at shadow edges. For C4 the ratio is 1.36 (RMSE 1.20, MAE 0.88), so those large errors are largely gone.</p>
+</section>
+
+<!-- ============================================================ -->
+<section id="results">
+  <div class="kicker">Part 9</div>
+  <h2>Results: published, reproduced and ours</h2>
+  <p>Every seed-0 run has finished: C0 at 10 and 20 epochs, C1–C4, and LightGBM. All models are scored on <b>the same pixels</b> of the same held-out maps (30.3 million open-ground pixels in the <code>test</code> cell), against SOLWEIG Tmrt, in °C. Source files: <code>results/freiburg/&lt;run&gt;/metrics_*_tmrt.json</code> and <code>results/freiburg/lightgbm-s0/metrics.json</code>.</p>
+
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 900 330" role="img" aria-label="Tmrt MAE on the test cell and on the test_space cell for each model">
+      <g stroke="var(--line)" stroke-width="1"><line x1="330" y1="28" x2="330" y2="290"/><line x1="430" y1="28" x2="430" y2="290"/><line x1="530" y1="28" x2="530" y2="290"/><line x1="630" y1="28" x2="630" y2="290"/><line x1="730" y1="28" x2="730" y2="290"/></g>
+      <line class="s-line" x1="230" y1="28" x2="230" y2="290"/>
+      <g class="s-mono"><text x="226" y="308">0</text><text x="326" y="308">1</text><text x="426" y="308">2</text><text x="526" y="308">3</text><text x="626" y="308">4</text><text x="722" y="308">5 °C</text></g>
+      <text class="s-t2" x="230" y="18">thick bar: test (new areas + heatwave days) · thin bar: test_space (new areas)</text>
+      <text class="s-t" x="10" y="50">C0 baseline, 10 ep</text><rect x="230" y="36" width="411" height="16" style="fill:#8a949c"/><rect x="230" y="54" width="265" height="7" style="fill:var(--line)"/><text class="s-mono" x="648" y="49">4.11</text>
+      <text class="s-t" x="10" y="86">C0 baseline, 20 ep</text><rect x="230" y="72" width="443" height="16" style="fill:#8a949c"/><rect x="230" y="90" width="228" height="7" style="fill:var(--line)"/><text class="s-mono" x="680" y="85">4.43</text>
+      <text class="s-t" x="10" y="122">C1 attention</text><rect x="230" y="108" width="470" height="16" style="fill:var(--violet)" opacity=".45"/><rect x="230" y="126" width="262" height="7" style="fill:var(--line)"/><text class="s-mono" x="707" y="121">4.70</text>
+      <text class="s-t" x="10" y="158">C2 + FiLM</text><rect x="230" y="144" width="252" height="16" style="fill:var(--violet)" opacity=".7"/><rect x="230" y="162" width="146" height="7" style="fill:var(--line)"/><text class="s-mono" x="489" y="157">2.52</text>
+      <text class="s-t" x="10" y="194">C3 + transformer</text><rect x="230" y="180" width="277" height="16" style="fill:var(--violet)"/><rect x="230" y="198" width="175" height="7" style="fill:var(--line)"/><text class="s-mono" x="514" y="193">2.77</text>
+      <text class="s-t t-heat" x="10" y="230">C4 physics-guided (ours)</text><rect x="230" y="216" width="88" height="16" class="s-heat"/><rect x="230" y="234" width="74" height="7" style="fill:var(--line)"/><text class="s-mono t-heat" x="325" y="229">0.88</text>
+      <text class="s-t t-leaf" x="10" y="266">LightGBM (per pixel)</text><rect x="230" y="252" width="222" height="16" class="s-leaf"/><rect x="230" y="270" width="84" height="7" style="fill:var(--line)"/><text class="s-mono" x="459" y="265">2.22</text>
+    </svg>
+    </div>
+    <figcaption>Tmrt MAE, seed 0, full 500 px tiles, roof pixels masked. Grey: the reproduced baseline. Violet: our ladder without shadow. Orange: our full model. Green: the classical baseline, which also receives the shadow map.</figcaption>
+  </figure>
+
+  <h3>Main table (test cell: 5 unseen areas × 3 unseen heatwave days)</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Model</th><th>Kind</th><th class="num">MAE</th><th class="num">RMSE</th><th class="num">MBE</th><th class="num">R²</th><th class="num">256 px L1</th><th class="num">Params</th><th class="num">Best epoch / val MAE</th><th class="num">Train time</th><th class="num">ms / tile</th></tr></thead>
+    <tbody>
+      <tr><td>Schrodi et al. 2023</td><td><span class="pill p-no">published</span></td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">1.93 K</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+      <tr><td>C0, 10 epochs</td><td><span class="pill p-queue">reproduced</span></td><td class="num">4.11</td><td class="num">7.09</td><td class="num">−1.20</td><td class="num">0.814</td><td class="num">4.59</td><td class="num">3.29 M</td><td class="num">7 / 2.22</td><td class="num">≈ 17 min</td><td class="num">12</td></tr>
+      <tr><td>C0, 20 epochs</td><td><span class="pill p-queue">reproduced</span></td><td class="num">4.43</td><td class="num">7.32</td><td class="num">+2.75</td><td class="num">0.801</td><td class="num">4.61</td><td class="num">3.29 M</td><td class="num">16 / 1.94</td><td class="num">≈ 33 min</td><td class="num">12</td></tr>
+      <tr><td>C1 attention + CoordConv</td><td><span class="pill p-run">ours</span></td><td class="num">4.70</td><td class="num">7.55</td><td class="num">−0.49</td><td class="num">0.788</td><td class="num">5.46</td><td class="num">1.98 M</td><td class="num">9 / 2.72</td><td class="num">≈ 48 min</td><td class="num">28</td></tr>
+      <tr><td>C2 + FiLM</td><td><span class="pill p-run">ours</span></td><td class="num">2.52</td><td class="num">5.73</td><td class="num">+0.55</td><td class="num">0.878</td><td class="num">3.45</td><td class="num">2.00 M</td><td class="num">16 / 1.23</td><td class="num">≈ 50 min</td><td class="num">29</td></tr>
+      <tr><td>C3 + transformer</td><td><span class="pill p-run">ours</span></td><td class="num">2.77</td><td class="num">6.21</td><td class="num">−0.02</td><td class="num">0.857</td><td class="num">3.46</td><td class="num">3.05 M</td><td class="num">16 / 1.34</td><td class="num">≈ 56 min</td><td class="num">33</td></tr>
+      <tr><td><b>C4 physics-guided</b></td><td><span class="pill p-done">ours, best</span></td><td class="num"><b>0.88</b></td><td class="num"><b>1.20</b></td><td class="num">+0.46</td><td class="num"><b>0.995</b></td><td class="num"><b>0.86</b></td><td class="num">3.05 M</td><td class="num">16 / 0.67</td><td class="num">≈ 57 min</td><td class="num">33</td></tr>
+      <tr><td>LightGBM</td><td><span class="pill p-queue">classical</span></td><td class="num">2.22</td><td class="num">2.87</td><td class="num">−0.51</td><td class="num">0.969</td><td class="num">n/a</td><td class="num">400 trees</td><td class="num">—</td><td class="num">not logged (Mac CPU)</td><td class="num">—</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">All values in °C except R². MBE = mean bias error (prediction − SOLWEIG). Train time = epochs × logged seconds per epoch on one 24 GB GPU slice. Inference time is the median per 500 × 500 tile on the same slice.</p>
+
+  <h3>All three test cells (MAE, °C)</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Model</th><th class="num">test_space<br>new areas</th><th class="num">test_time<br>new hot days</th><th class="num">test<br>both</th><th class="num">sunlit</th><th class="num">shaded</th><th class="num">true ≥ 60 °C</th></tr></thead>
+    <tbody>
+      <tr><td>C0, 10 ep</td><td class="num">2.65</td><td class="num">3.84</td><td class="num">4.11</td><td class="num">4.50</td><td class="num">3.70</td><td class="num">3.65</td></tr>
+      <tr><td>C0, 20 ep</td><td class="num">2.28</td><td class="num">4.13</td><td class="num">4.43</td><td class="num">2.93</td><td class="num">6.07</td><td class="num">2.78</td></tr>
+      <tr><td>C1</td><td class="num">2.62</td><td class="num">4.41</td><td class="num">4.70</td><td class="num">4.89</td><td class="num">4.49</td><td class="num">3.45</td></tr>
+      <tr><td>C2</td><td class="num">1.46</td><td class="num">2.41</td><td class="num">2.52</td><td class="num">2.38</td><td class="num">2.68</td><td class="num">1.87</td></tr>
+      <tr><td>C3</td><td class="num">1.75</td><td class="num">2.66</td><td class="num">2.77</td><td class="num">2.86</td><td class="num">2.68</td><td class="num">2.34</td></tr>
+      <tr><td><b>C4</b></td><td class="num"><b>0.74</b></td><td class="num"><b>0.89</b></td><td class="num"><b>0.88</b></td><td class="num"><b>0.83</b></td><td class="num"><b>0.94</b></td><td class="num"><b>0.76</b></td></tr>
+      <tr><td>LightGBM</td><td class="num">0.84</td><td class="num">2.08</td><td class="num">2.22</td><td class="num">2.71</td><td class="num">1.68</td><td class="num">—</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">Sunlit and shaded columns are for the test cell. No Freiburg label reaches SOLWEIG's 80 °C cap, so metrics "without capped pixels" equal the full metrics. By hour, C4 stays between 0.48 and 1.14 °C. C0 and C1 rise to 5–5.7 °C in the late afternoon (16–17 UTC). LightGBM is worst at 07 and 16 UTC, when shadows are long.</p>
+
+  <h3>What the numbers say</h3>
+  <ol>
+    <li><b>C4 is the best model on every cell.</b> Test MAE 0.88 °C against 4.11 °C for the reproduced baseline, about 4.7 times lower. RMSE falls from about 7 °C to 1.2 °C, so the large errors are removed, not only the average ones. The hottest pixels (true ≥ 60 °C) have 0.76 °C error.</li>
+    <li><b>FiLM is the biggest single gain without shadow</b> (C1 → C2: 4.70 → 2.52). Conditioning every scale on the weather beats adding the weather once at the bottleneck.</li>
+    <li><b>Attention (C1) and the transformer (C3) gave no measurable gain.</b> Both are slightly worse than the previous rung. With one seed this may be noise, so the honest statement is "no gain shown".</li>
+    <li><b>LightGBM generalises across places but not to hotter days.</b> On new areas it is close to C4 (0.84 vs 0.74). On held-out heatwave days it reaches 2.08–2.22, while C4 holds at 0.89. Tree models cannot extrapolate beyond the weather range they were trained on. Because LightGBM also gets the shadow map, C4 vs LightGBM is the fairest test of the physics guidance.</li>
+    <li><b>Training C0 longer improved validation (2.22 → 1.94) but not the heatwave test (4.11 → 4.43, bias +2.75).</b> The baseline's weakness is extrapolating to hotter weather, not a lack of training.</li>
+    <li><b>Our C0 does not match the paper's 1.93 K</b> (4.59 °C under their 256 px protocol). Labels, days, hours and training areas differ (Part 10), so we compare C0 only with our own models.</li>
+  </ol>
+  <div class="note warn"><b>Limits of these claims.</b> One seed per model. C4 adds three ideas at once (shadow input, residual prior, composite loss), and the ablations that would separate them have not been run. The shadow map C4 receives is SOLWEIG's own shadow output for that hour; C0–C3 do not get it. C0 and C1–C4 also differ in optimiser, batch size and width.</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="limits">
+  <div class="kicker">Part 10</div>
+  <h2>Deviations and limitations to state</h2>
+  <div class="two">
+    <div class="card"><h4>Deviations from the paper</h4><ul>
+      <li>Labels regenerated with <code>solweig 0.1.0b104</code>, not the authors' SOLWEIG</li>
+      <li>DEM estimated for 172 of 173 areas (validated to 0.07 m)</li>
+      <li>35 of 56 training areas; an extra 5-area validation set</li>
+      <li>Our 28 days, daylight hours only</li>
+      <li>Roof pixels masked in the loss (their command did not mask)</li>
+      <li>fp32 training, no mixed precision</li>
+      <li>Weather vector sun angles are at the end of the hour; SOLWEIG shades at mid-hour. Identical for every model.</li>
+    </ul></div>
+    <div class="card"><h4>Limitations of the approach</h4><ul>
+      <li>Models emulate SOLWEIG, so they inherit its errors; no street measurements are used</li>
+      <li>One air temperature, humidity and wind per tile; spatial differences come from radiation and shade only</li>
+      <li>Trees act only through shade (no evaporative air cooling)</li>
+      <li>C4 needs a shadow map at inference, which comes from SOLWEIG's shadow step (cheap, but not free)</li>
+      <li>Tmrt capped at 80 °C by SOLWEIG</li>
+      <li>Freiburg only so far; Delhi transfer is untested</li>
+    </ul></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="handover">
+  <div class="kicker">Part 11</div>
+  <h2>Handover for the frontend (<code>agent.md</code>)</h2>
+  <p><code>agent.md</code> is the frontend team's request for the demonstration. It asks for genuine results only and a clear list of what is and is not supported. This part answers its final-handover list (its section 5) item by item, then gives the status of each data request.</p>
+
+  <h3>1. Completed experiments</h3>
+  <ul>
+    <li>Freiburg dataset rebuilt from the HTC-NN archive: 45 areas × 28 days of SOLWEIG labels (Tmrt, UTCI, shadow), 12 daylight hours.</li>
+    <li>Seed 0 of: C0 (Schrodi 2023 port) at 10 and 20 epochs, C1, C2, C3, C4, and LightGBM (Tmrt and UTCI).</li>
+    <li>Target: <b>Tmrt</b> for all U-Nets. LightGBM also has a UTCI model (test MAE 0.85 °C). No U-Net was trained on UTCI.</li>
+  </ul>
+
+  <h3>2. Artifact paths</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>What</th><th>Where</th><th>In git?</th></tr></thead>
+    <tbody>
+      <tr><td>Metrics per run (JSON: all cells, sunlit/shaded, ≥ 60 °C, by hour, 256 px protocol, ms per tile)</td><td><code>results/freiburg/freiburg-&lt;C&gt;-s0-&lt;stamp&gt;/metrics_&lt;C&gt;_tmrt.json</code></td><td>to be committed</td></tr>
+      <tr><td>LightGBM metrics</td><td><code>results/freiburg/lightgbm-s0/metrics.json</code></td><td>to be committed</td></tr>
+      <tr><td>Input normalisation per run</td><td><code>results/freiburg/&lt;run&gt;/norm.json</code></td><td>to be committed</td></tr>
+      <tr><td>Training logs (per-epoch loss, val MAE, eval lines)</td><td><code>results/freiburg/logs/physiheat-fr-&lt;job&gt;.out</code></td><td>to be committed</td></tr>
+      <tr><td>Summary and chart</td><td><code>results/freiburg/RESULTS.md</code>, <code>comparison_tmrt_seed0.png</code></td><td>to be committed</td></tr>
+      <tr><td>U-Net checkpoints</td><td>HPC: <code>~/physiheat-runs/freiburg-&lt;C&gt;-s0-&lt;stamp&gt;/best.pt</code> (+ <code>last.pt</code>)</td><td>no (large binaries)</td></tr>
+      <tr><td>LightGBM boosters</td><td>Mac: <code>~/physiheat-data/models/lightgbm_s0/{tmrt,utci}.txt</code></td><td>no</td></tr>
+      <tr><td>SOLWEIG labels</td><td>HPC: <code>/scratch/&lt;user&gt;/physiheat/outputs/solweig_freiburg</code></td><td>no (purged without warning: keep a copy)</td></tr>
+      <tr><td>Splits and model settings</td><td><code>configs/splits_freiburg.yaml</code>, <code>configs/model_ladder.yaml</code></td><td>yes</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>3. Reproducing evaluation and inference</h3>
+  <p>Training ends by loading <code>best.pt</code> and scoring every held-out map, so a finished job already contains its evaluation. To re-score a finished run without retraining, resume it in its own folder. <code>last.pt</code> already holds the final epoch, so the training loop is skipped and only the evaluation runs, rewriting <code>metrics_*.json</code>:</p>
+  <pre><code>RUN=~/physiheat-runs/freiburg-C4-s0-20261203-052948 sbatch scripts/cluster/job_train_freiburg.sh C4 0 --resume
+RUN=~/physiheat-runs/freiburg-C0-s0-20261202-233241 EPOCHS=10 sbatch scripts/cluster/job_train_freiburg.sh C0 0 --resume
+python scripts/cluster/compare_metrics.py      # on the HPC: one table of every run</code></pre>
+  <p>Training from scratch is the same command without <code>RUN</code> and <code>--resume</code>. There is no stand-alone script yet that writes prediction rasters (see 5).</p>
+
+  <h3>4. Which website interactions are scientifically supported</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Interaction</th><th>Status</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>Model comparison (tables, bars, by-hour lines)</td><td><span class="pill p-done">supported now</span></td><td>Real metrics, same pixels for every model, in the JSON files above.</td></tr>
+      <tr><td>A. Spatial maps: inputs, SOLWEIG, baseline, C4, residual</td><td><span class="pill p-run">needs export</span></td><td>Inputs and SOLWEIG rasters exist. Prediction rasters must be written from the checkpoints on the HPC, with a manifest (agent.md section 4). Not done yet.</td></tr>
+      <tr><td>B. Pedestrian route exposure</td><td><span class="pill p-run">needs export</span></td><td>Valid once A exists: sampling a predicted Tmrt map along a path. The archive has no road geometry; walkable pixels can come from the paved land-cover class plus the building mask.</td></tr>
+      <tr><td>C. Vegetation intervention (add trees, cooling map)</td><td><span class="pill p-no">not supported</span></td><td>No Freiburg SOLWEIG runs with added trees exist, and no model was tested on changed canopy. Do not show cooling numbers.</td></tr>
+      <tr><td>Delhi maps or Delhi transfer</td><td><span class="pill p-no">not supported</span></td><td>No Stage 1 model has been run on Delhi.</td></tr>
+      <tr><td>Speed-up over SOLWEIG</td><td><span class="pill p-no">do not claim</span></td><td>Model inference (12–33 ms per tile) and SOLWEIG have not been timed on the same hardware.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>5. Not yet done</h3>
+  <ul>
+    <li>Seeds 1 and 2 for every model (needed to tell small gaps from noise).</li>
+    <li>C4 ablations: <code>--no-shadow</code>, <code>--no-residual</code>, <code>--loss l1</code>, <code>--no-landcover</code>.</li>
+    <li>U-Nets trained on UTCI.</li>
+    <li>Export of prediction rasters, residuals and a manifest for the website (A, B).</li>
+    <li>Vegetation scenarios (C) and the Delhi transfer (Stage 2).</li>
+    <li>SOLWEIG and model timed on the same machine.</li>
+  </ul>
+
+  <h3>6. Novelty and findings in one paragraph</h3>
+  <div class="note ok">We rebuilt a published Tmrt-emulation benchmark from public data, generating its missing labels and ground heights with validated methods. We reproduced the NeurIPS 2023 baseline under a stricter protocol that holds out whole areas and whole heatwave days. We then tested one idea at a time. Multi-scale weather conditioning (FiLM) halved the baseline's error. Attention and a transformer added nothing measurable. Physics guidance (a shadow input, a residual on a sunlit/shaded prior and a loss that weights shadow edges and hot pixels) brought the error on unseen areas and heatwave days to 0.88 °C, 4.7 times lower than the baseline. It also beat a per-pixel LightGBM that gets the same shadow map, mainly on hotter, unseen days. These are single-seed results, and which of C4's three physics pieces matters most is still to be measured.</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="viva">
+  <div class="kicker">Part 12</div>
+  <h2>Viva practice</h2>
+  <p>Try to answer each question out loud before opening it. Explaining <i>why</i> in your own words fixes it in memory far better than re-reading. The tag says what kind of reasoning the question asks for.</p>
+  <div class="tools">
+    <button type="button" id="open-all">Open all answers</button>
+    <button type="button" id="close-all">Close all answers</button>
+  </div>
+
+  <h3>Data and labels</h3>
+  <details class="qa"><summary><span class="tag">causal why</span><span class="q">Why did you have to run SOLWEIG yourself instead of using the baseline's data?</span></summary><div class="a"><p>The archive contains the map layers and weather but no Tmrt maps, and Schrodi et al. released no data or weights. Without labels there is nothing to train on, so we generated them with the same physics model family, using validated settings and a tree-shade check. This is stated as a deviation: our labels come from a newer SOLWEIG version.</p></div></details>
+  <details class="qa"><summary><span class="tag">mechanism how</span><span class="q">How did you get building heights when the ground elevation was missing for 172 areas?</span></summary><div class="a"><p>The archive gives the top-surface height (ground + buildings) and a land-cover map that marks buildings. Under a building, the ground is assumed to be at the height of the nearest non-building pixel (a distance-transform fill), then lightly blurred. On the one area with a real DEM this gives 0.07 m error and the right mean building height (6.94 vs 6.93 m).</p></div></details>
+  <details class="qa"><summary><span class="tag">contrastive why</span><span class="q">Why no time shift for Freiburg, when Delhi needs +30 minutes?</span></summary><div class="a"><p>SOLWEIG reads a timestamp as the <i>end</i> of the averaging interval. The Freiburg archive already stamps radiation at the end of its hour, in UTC, so it matches. Our Delhi table stamps ERA5 rows at the middle of the hour, so they need +30 min. We confirmed Freiburg's timing by matching its sun-elevation column to the true sun position (0.06° agreement).</p></div></details>
+  <details class="qa"><summary><span class="tag">causal why</span><span class="q">Why do you mask roof pixels?</span></summary><div class="a"><p>The goal is pedestrian heat stress, and nobody walks on roofs. Roof Tmrt is also easy and very different from street Tmrt, so including it would make every model look better without telling us anything about streets.</p></div></details>
+
+  <h3>Splits</h3>
+  <details class="qa"><summary><span class="tag">causal why</span><span class="q">Why not just split random pixels or patches into train and test?</span></summary><div class="a"><p>Neighbouring pixels from the same map are almost identical, and the same area on the same day shares geometry and weather. A random split would test on near-copies of training data and give an inflated score. Holding out whole areas and whole days measures what a planner needs: performance on a new place and on new weather.</p></div></details>
+  <details class="qa"><summary><span class="tag">causal why</span><span class="q">Why are the days next to each test day thrown away?</span></summary><div class="a"><p>Heatwaves last several days, and consecutive days have very similar weather. Training on 23 July and testing on 24 July would leak almost the same weather into training. Dropping ±1 day keeps the test days genuinely new.</p></div></details>
+  <details class="qa"><summary><span class="tag">predictive</span><span class="q">Which cell do you expect to be hardest, and why? Was that true?</span></summary><div class="a"><p>The TEST cell, because it combines both unknowns: new geometry and heatwave weather hotter than most training days. True for C0: 4.11 °C, against 2.65 for new places alone and 3.84 for new days alone. The bigger jump comes from new weather, which suggests the model struggles more to extrapolate to heat than to new street layouts.</p></div></details>
+
+  <h3>Models</h3>
+  <details class="qa"><summary><span class="tag">causal why</span><span class="q">Why include LightGBM if it's not deep learning?</span></summary><div class="a"><p>It is a strong, cheap per-pixel model. If a deep network cannot beat it, the spatial modelling isn't paying off. Because LightGBM sees each pixel in isolation, the gap between it and the U-Nets measures how much neighbourhood context (shade from far-away buildings, wall heat) matters.</p></div></details>
+  <details class="qa"><summary><span class="tag">mechanism how</span><span class="q">How does FiLM differ from adding weather at the bottleneck?</span></summary><div class="a"><p>The baseline adds a weather vector once, at the coarsest level, as a bias. FiLM computes a scale γ and shift β per channel from the weather and applies them at every level: feature × (1 + γ) + β. The weather can then change <i>how</i> geometry features are used (sun angle changes which walls matter), not just add an offset. Our FiLM layers start at zero, so they begin as the identity.</p></div></details>
+  <details class="qa"><summary><span class="tag">connection</span><span class="q">Why add a transformer when the U-Net already has a large receptive field?</span></summary><div class="a"><p>The effective receptive field of a CNN is much smaller than its theoretical one. At ⅛ resolution each cell is 8 × 8 m, and a low morning sun casts shadows 80–150 m long, so the relevant building can be 10–20 cells away. Self-attention lets every cell look at every other cell in one step. We use sine/cosine positions so it works on any tile size.</p></div></details>
+  <details class="qa"><summary><span class="tag">contrastive why</span><span class="q">Why build a ladder C1→C4 instead of training one big model?</span></summary><div class="a"><p>One big model can only say "the combination works". A ladder where each rung adds one idea, plus ablations that remove one piece from C4, tells us which idea caused the improvement. Three seeds per rung tell us whether a difference is larger than run-to-run noise.</p></div></details>
+
+  <h3>Physics guidance</h3>
+  <details class="qa"><summary><span class="tag">mechanism how</span><span class="q">Explain the residual prior in C4 in one sentence, then defend it.</span></summary><div class="a"><p>The network predicts the correction to a simple estimate, Ta plus a radiation term in sun or a constant in shade. Defence: the sun/shade jump is the largest and most predictable part of Tmrt, so giving it for free lets the network spend its capacity on subtler effects. The output layer starts at zero, so training begins from a physically sensible answer instead of noise. The coefficients are fitted on training data only.</p></div></details>
+  <details class="qa"><summary><span class="tag">causal why</span><span class="q">Isn't feeding the shadow map to C4 a form of cheating?</span></summary><div class="a"><p>No leakage of the target: shadow depends only on geometry and sun position, not on Tmrt, and it is computed for test maps exactly as for training maps. In our runs it is the shadow raster SOLWEIG wrote for that hour. But it is extra information the baseline does not get, and at inference it must be computed (SOLWEIG's shadow step, which is fast). That is why <code>--no-shadow</code> exists: it shows how much of C4's gain comes from the shadow input alone.</p></div></details>
+  <details class="qa"><summary><span class="tag">contrastive why</span><span class="q">Is C4 "physics-informed" in the PINN sense?</span></summary><div class="a"><p>No. A PINN puts a governing equation into the loss. C4 uses soft guidance: a physical input (shadow), a physical starting point (the prior) and a loss that emphasises physically important pixels. We say "physics-guided", not "physics-informed", and no hard constraint is enforced.</p></div></details>
+
+  <h3>Evaluation and results</h3>
+  <details class="qa"><summary><span class="tag">causal why</span><span class="q">Your baseline gets 4.11 °C, the paper 1.93. Is your reproduction wrong?</span></summary><div class="a"><p>Not necessarily; the settings are harder and different. We have 35 instead of 56 training areas, heatwave test days, daylight hours only (night errors are small and lower the paper's average), and labels from a different SOLWEIG version. Under the paper's resize protocol, on new places with familiar weather, we get 3.03. The fair comparison is our C0 against our C1–C4 on identical data, which is the design.</p></div></details>
+  <details class="qa"><summary><span class="tag">mechanism how</span><span class="q">What does RMSE being much larger than MAE tell you?</span></summary><div class="a"><p>The errors are not uniform: most pixels are close, and a minority are badly wrong. For an emulator of shade-driven Tmrt, those are likely shadow edges (a one-pixel shift swaps 60 °C for 35 °C) and the hottest sunlit pixels. That motivates the shadow-edge and heat-tail terms in C4's loss, and the per-sunlit/shaded and ≥ 60 °C breakdowns.</p></div></details>
+  <details class="qa"><summary><span class="tag">predictive</span><span class="q">C4 beat C0 by 4.7×. What would convince a sceptic it isn't just extra training or the shadow input?</span></summary><div class="a"><p>Training length is already ruled out: C0 at 20 epochs got worse on the heatwave test (4.43 °C), not better. Seeds 1 and 2 would show whether the gap is far larger than run-to-run spread (with 0.88 vs 4.11 it very likely is). The open question is the source of the gain. LightGBM also gets the shadow map and reaches 2.22, so shadow alone does not explain C4's 0.88. The <code>--no-shadow</code>, <code>--no-residual</code> and <code>--loss l1</code> ablations would split the gain between its three parts; they have not been run yet.</p></div></details>
+  <details class="qa"><summary><span class="tag">contrastive why</span><span class="q">Why is LightGBM nearly as good as C4 on new areas but much worse on new hot days?</span></summary><div class="a"><p>On new areas the weather is familiar, and with the shadow value each pixel is easy to predict from its own layers: 0.84 vs C4's 0.74. On held-out heatwave days the air temperature and radiation go beyond the training range. Gradient-boosted trees predict piecewise-constant values, so beyond the last split they cannot extrapolate. C4 adds its correction to a prior that already scales with Ta and radiation, so it extrapolates more gracefully (0.89 vs 2.08).</p></div></details>
+  <details class="qa"><summary><span class="tag">causal why</span><span class="q">Why did attention (C1) and the transformer (C3) not help?</span></summary><div class="a"><p>Without seeds 1–2 we cannot even be sure they hurt; the differences (0.25–0.6 °C) may be noise. Plausible reasons: C1 also changed width and the training recipe relative to C0, so it is not a pure "add attention" step. And at ⅛ resolution the U-Net's convolutions may already cover the shadow lengths that matter at Freiburg's midsummer sun angles. The honest claim is "no measurable gain", not "attention is useless".</p></div></details>
+  <details class="qa"><summary><span class="tag">causal why</span><span class="q">Training C0 for 20 epochs improved validation but made the test worse. How?</span></summary><div class="a"><p>Validation uses 3 ordinary days; the test uses 3 heatwave days hotter than training. Longer training fit the validation weather better (2.22 → 1.94) but shifted the model's bias on hot days to +2.75 °C. Validation chose the checkpoint, the test was never seen, so this is a genuine generalisation gap, not leakage. It shows the baseline's weakness is extrapolating to hotter weather.</p></div></details>
+  <details class="qa"><summary><span class="tag">mechanism how</span><span class="q">Why is the error measured in °C?</span></summary><div class="a"><p>The target, Tmrt, is a temperature, so |prediction − truth| is a temperature difference. Tmrt is radiation written as a temperature: the temperature of an imaginary enclosure that would give a person the same radiant heat. A difference of 1 K equals 1 °C, so our numbers compare directly with the paper's "1.93 K".</p></div></details>
+  <details class="qa"><summary><span class="tag">connection</span><span class="q">How would this help Delhi's Heat Action Plan?</span></summary><div class="a"><p>A fast emulator lets planners test many tree layouts or cooling-centre sites in seconds instead of hours of simulation. Stage 2 transfers the model to Delhi tiles (no land-cover map, flat ground) and tests it on SOLWEIG runs with added street trees, where the key number is the predicted <i>change</i> in Tmrt. That is untested so far, so we would not claim it works for Delhi yet.</p></div></details>
+</section>
+
+<!-- ============================================================ -->
+<section id="glossary">
+  <div class="kicker">Reference</div>
+  <h2>Glossary</h2>
+  <dl class="gloss">
+    <dt>Tmrt</dt><dd>Mean radiant temperature: the temperature of an imaginary enclosure that would give a person the same radiation as the real surroundings. Dominates outdoor heat stress in sun.</dd>
+    <dt>UTCI</dt><dd>Universal Thermal Climate Index: a "feels-like" temperature from air temperature, Tmrt, wind and humidity.</dd>
+    <dt>SOLWEIG</dt><dd>SOlar and LongWave Environmental Irradiance Geometry model: a physics model of radiation in cities (Lindberg et al.).</dd>
+    <dt>Emulator</dt><dd>A fast model trained to reproduce a slow simulator's output.</dd>
+    <dt>SVF</dt><dd>Sky view factor: fraction of the sky visible from a point (0–1).</dd>
+    <dt>Kdown</dt><dd>Global (downward shortwave) solar radiation, W/m².</dd>
+    <dt>U-Net</dt><dd>Encoder–decoder CNN with skip connections that carry fine detail from encoder to decoder.</dd>
+    <dt>CBAM</dt><dd>Convolutional Block Attention Module: reweights channels, then spatial positions.</dd>
+    <dt>Attention gate</dt><dd>Lets the decoder suppress irrelevant parts of a skip connection.</dd>
+    <dt>CoordConv</dt><dd>Adds x and y coordinate channels so convolutions know where they are.</dd>
+    <dt>FiLM</dt><dd>Feature-wise Linear Modulation: a condition vector produces per-channel scale and shift.</dd>
+    <dt>Residual prior</dt><dd>The network predicts the difference from a simple physical estimate.</dd>
+    <dt>Huber loss</dt><dd>Quadratic for small errors, linear for large ones.</dd>
+    <dt>Ablation</dt><dd>Removing one component to measure its contribution.</dd>
+    <dt>Farthest-point sampling</dt><dd>Repeatedly picking the day most different from those already picked, so the set covers the range.</dd>
+    <dt>MIG slice</dt><dd>A hardware partition of one GPU; ours is 1 g with 24 GB memory.</dd>
+  </dl>
+</section>
+
+<footer>
+  Built from the repository on 3 December 2026: <code>AGENTS.md</code>, <code>agent.md</code>, <code>docs/stage1_freiburg_guide.md</code>, <code>configs/</code>, <code>src/physiheat/</code>, <code>scripts/09_train_unet.py</code>, the HPC logs (jobs 19464, 19472–19476) and the metrics in <code>results/freiburg/</code>. All results are seed 0; update this page when further seeds and ablations finish.
+</footer>
+</main>
+</div>
+
+<script>
+(function () {
+  var say = {
+    0: "C0, the Schrodi et al. 2023 baseline: plain convolution blocks, weather added once at the bottleneck through a fully connected layer, L1 loss.",
+    1: "C1 adds attention: CBAM inside every block, gates on the skip connections, and x/y coordinate channels. Weather still enters once, at the bottleneck.",
+    2: "C2 replaces the single weather injection with FiLM: the 9 weather values scale and shift the features of all 7 blocks.",
+    3: "C3 adds two transformer layers at the bottleneck, so a pixel can relate to a building 100 m away.",
+    4: "C4, our full model: adds the shadow map as input, predicts a correction to a physics prior, and trains with Huber + shadow-edge + heat-tail loss."
+  };
+  var buttons = document.querySelectorAll('.switch button');
+  var parts = document.querySelectorAll('#arch [data-on]');
+  var out = document.getElementById('arch-say');
+  function show(c) {
+    parts.forEach(function (el) {
+      var on = el.getAttribute('data-on').split(' ').indexOf(String(c)) !== -1;
+      el.classList.toggle('off', !on);
+    });
+    buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.c === String(c) ? 'true' : 'false'); });
+    out.textContent = say[c];
+  }
+  buttons.forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.c); }); });
+  show(4);
+  document.getElementById('open-all').addEventListener('click', function () { document.querySelectorAll('.qa').forEach(function (d) { d.open = true; }); });
+  document.getElementById('close-all').addEventListener('click', function () { document.querySelectorAll('.qa').forEach(function (d) { d.open = false; }); });
+})();
+</script>

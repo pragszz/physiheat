@@ -1,0 +1,7 @@
+torch 2.13.0+cu130 cuda True NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 1g.24gb
+[job] C4 seed 0 labels /scratch/pragya.singhal.pg26/physiheat/outputs/solweig_freiburg -> run /home/pragya.singhal.pg26/physiheat-runs/freiburg-C4-s0-20261202-233211
+[setup] domain freiburg, device cuda, model physiheat, target tmrt, seed 0
+[data] 8 train / 2 val maps
+[prior] {'k_sun': 44.140905802262154, 'k_shade': 3.600538637202436, 'target': 'tmrt', 'maps_fitted': 8}
+[model] physiheat: 3.05 M parameters, land-cover channels [1, 5, 6, 7]
+[dry-run] input (8, 17, 256, 256) -> pred (8, 1, 256, 256), loss 4.297, finite grads on 145/145 tensors; no weights updated
