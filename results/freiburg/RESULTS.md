@@ -38,25 +38,37 @@ The "excluding 80 °C-capped pixels" column equals the "all" column for every mo
 
 ## Conclusions
 
-1. **C4, our physics-guided U-Net, is the best model on all three test sets.**
-   - On `test` its MAE is 0.88 °C, against 4.11 °C for the Schrodi baseline (about 4.7× lower) and 2.22 °C for LightGBM.
-   - Its RMSE drops from 5.7–7.6 °C to 1.2 °C. That means the large errors are gone, not only the average ones.
+1. **With identical inputs, our model beats the baseline.** C2 (multi-scale FiLM) has the same inputs as C0: no
+   shadow, no prior. It is better on all three test sets:
+   - `test`: 2.52 vs 4.11 °C (−39 %);
+   - `test_time`: 2.41 vs 3.84 °C;
+   - `test_space`: 1.46 vs 2.65 °C.
+
+   This is the "beat the baseline" claim. Although single-seed, it holds in all 12 test hours and against both C0
+   training lengths (C2 1.68–3.07 °C, C0 2.06–5.43 °C per hour).
+2. **C4, our physics-guided U-Net, is the best model on all three test sets.**
+   - On `test` its MAE is 0.88 °C, 2.5× lower than LightGBM (2.22 °C), which gets the same shadow map. C4 also beats
+     LightGBM in every hour.
+   - C4 is *not* compared head-to-head with C0 as a "beat the baseline" claim, because only C4 gets SOLWEIG's shadow
+     map.
+   - Its RMSE drops from 5.7–7.6 °C to 1.2 °C, so the large errors are gone, not only the average ones.
    - Its error stays at or below 1.14 °C in every hour.
-2. **FiLM (C2) is the largest gain among the configs without shadow.**
+3. **FiLM (C2) is the largest gain among the configs without shadow.**
    - It brings `test` MAE from 4.70 °C (C1) to 2.52 °C.
    - Feeding the weather in at every scale works better than adding it once at the bottleneck.
-3. **Two steps on the ladder did not help:**
-   - C1 is slightly worse than C0.
-   - C3 is slightly worse than C2.
-   - Both differences are 0.25–0.6 °C on a single seed. They may be noise, so the honest statement is "no measurable gain from attention or the transformer".
-4. **Training C0 for 20 epochs improved validation (2.22 → 1.94) but not the heatwave test (4.11 → 4.43).**
+4. **No measurable gain from attention (C1) or the transformer (C3).**
+   - C1 vs C0 and C3 vs C2 differ by 0.25–0.6 °C on a single seed.
+   - That is within run-to-run variation: C0's two runs differ by 0.3 °C.
+   - C1 also changes the optimiser, width and output scaling relative to C0 (see caveats), so it is not a pure "add
+     attention" step.
+5. **Training C0 for 20 epochs improved validation (2.22 → 1.94) but not the heatwave test (4.11 → 4.43).**
    - The 20-epoch model over-predicts on the test days (bias +2.75 °C).
    - So C0's weakness is generalising to hotter days, not a lack of training.
-5. **LightGBM does well on new areas but poorly on new hot days.**
+6. **LightGBM does well on new areas but poorly on new hot days.**
    - On `test_space` it scores 0.84 °C, close to C4's 0.74.
    - On the held-out heatwave days it falls to 2.08–2.22 °C.
    - Tree models cannot extrapolate beyond the weather range they were trained on. C4 holds at 0.88–0.89 °C on those days.
-6. **Our C0 does not reproduce the paper's 1.93 K.**
+7. **Our C0 does not reproduce the paper's 1.93 K.**
    - It scores 4.59 °C under Schrodi's own 256 px protocol.
    - This is expected given the differences in labels, days and hours listed in `docs/stage1_freiburg_guide.md`.
    - Compare C0 only against our other configs.
@@ -65,8 +77,24 @@ The "excluding 80 °C-capped pixels" column equals the "all" column for every mo
 
 - **The shadow input is SOLWEIG's own shadow output for that hour** (`lab["shadow"]` in `src/physiheat/data/dataset.py`).
   - C4 and LightGBM receive it; C0–C3 do not.
-  - Using C4 in practice therefore needs a shadow computation for each hour. That is the cheap, geometric part of SOLWEIG, but it is still a dependency.
+  - Using C4 in practice therefore needs a shadow computation for each hour. That is SOLWEIG's geometric step (sun position + surface heights, no radiation balance), but it is still a dependency, and its run time has not been measured separately.
   - The fair comparison for the physics contribution is **C4 against LightGBM**, since both get shadow. C4 still wins clearly on unseen days.
 - **We cannot yet split C4's gain into its parts.** C4 adds shadow, the prior and the composite loss in one step. The planned ablations are `--no-shadow`, `--no-residual` and `--loss l1`.
 - **Each model has one seed.** Runs with seeds 1 and 2 are needed to tell whether the small gaps (C0 vs C1, C2 vs C3) are real.
-- **The optimisers differ.** C0 used Adam with exponential LR decay, batch 32 and width 64. C1–C4 used AdamW, batch 16 and width 32.
+- **The optimisers and training budgets differ.**
+  - C0 used its paper's setup: Adam with exponential LR decay, batch 32 and width 64, for 10 and 20 epochs (about
+    2.9k–5.8k updates).
+  - C1–C4 used AdamW, batch 16 and width 32, for 20 epochs (about 11.5k updates).
+  - C0's longer run improved validation but not test error (4.11 → 4.43 °C).
+- **The output scaling differs.**
+  - C0 rescales its output with the training Tmrt mean/std. C1–C3 predict Tmrt directly in °C from an output layer
+    that starts near 0.
+  - This slows our models' early training: epoch-1 loss was 16.7 / 12.3 / 11.9 °C for C1/C2/C3, against 5.7 °C for
+    C0.
+  - It disadvantages our models, not the baseline. Fixing it would change the code, so it is left as is for this
+    submission.
+  - C4 is unaffected: it predicts a correction on top of the physics prior.
+- **Validation areas.** Three of the five validation areas border a test area. Validation is used only to choose the
+  checkpoint, and it affects every model equally.
+- **What would remove these caveats:** seeds 1–2, C0 with matched updates, and a C4 `--no-shadow` run. These are
+  planned in `docs/fixing_limitations.md`, Part B.
