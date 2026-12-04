@@ -1,0 +1,40 @@
+torch 2.13.0+cu130 cuda True NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 1g.24gb
+[job] C4 seed 0 labels /scratch/pragya.singhal.pg26/physiheat/outputs/solweig_freiburg -> run /home/pragya.singhal.pg26/physiheat-runs/freiburg-C4-s0-noshadow
+[setup] domain freiburg, device cuda, model physiheat, target tmrt, seed 0
+[data] 9240 train / 180 val maps
+[ablation] --no-shadow also disables the residual prior (it is computed from the shadow map)
+[model] physiheat: 3.05 M parameters, land-cover channels [1, 5, 6, 7]
+[epoch   1] loss 24.304  val MAE 4.776  174 s
+  saved /home/pragya.singhal.pg26/physiheat-runs/freiburg-C4-s0-noshadow/best.pt (val MAE 4.776)
+[epoch   2] loss 8.627  val MAE 3.379  174 s
+  saved /home/pragya.singhal.pg26/physiheat-runs/freiburg-C4-s0-noshadow/best.pt (val MAE 3.379)
+[epoch   3] loss 7.249  val MAE 3.448  175 s
+[epoch   4] loss 6.541  val MAE 2.655  175 s
+  saved /home/pragya.singhal.pg26/physiheat-runs/freiburg-C4-s0-noshadow/best.pt (val MAE 2.655)
+[epoch   5] loss 6.070  val MAE 2.742  175 s
+[epoch   6] loss 5.828  val MAE 2.543  176 s
+  saved /home/pragya.singhal.pg26/physiheat-runs/freiburg-C4-s0-noshadow/best.pt (val MAE 2.543)
+[epoch   7] loss 5.512  val MAE 2.352  176 s
+  saved /home/pragya.singhal.pg26/physiheat-runs/freiburg-C4-s0-noshadow/best.pt (val MAE 2.352)
+[epoch   8] loss 5.376  val MAE 2.253  176 s
+  saved /home/pragya.singhal.pg26/physiheat-runs/freiburg-C4-s0-noshadow/best.pt (val MAE 2.253)
+[epoch   9] loss 5.159  val MAE 2.493  175 s
+[epoch  10] loss 5.037  val MAE 2.395  175 s
+[epoch  11] loss 4.896  val MAE 2.186  175 s
+  saved /home/pragya.singhal.pg26/physiheat-runs/freiburg-C4-s0-noshadow/best.pt (val MAE 2.186)
+[epoch  12] loss 4.803  val MAE 2.692  176 s
+[epoch  13] loss 4.682  val MAE 2.111  175 s
+  saved /home/pragya.singhal.pg26/physiheat-runs/freiburg-C4-s0-noshadow/best.pt (val MAE 2.111)
+[epoch  14] loss 4.540  val MAE 2.106  175 s
+  saved /home/pragya.singhal.pg26/physiheat-runs/freiburg-C4-s0-noshadow/best.pt (val MAE 2.106)
+[epoch  15] loss 4.570  val MAE 2.134  175 s
+[epoch  16] loss 4.380  val MAE 1.986  176 s
+  saved /home/pragya.singhal.pg26/physiheat-runs/freiburg-C4-s0-noshadow/best.pt (val MAE 1.986)
+[epoch  17] loss 4.325  val MAE 2.185  176 s
+[epoch  18] loss 4.247  val MAE 2.167  175 s
+[epoch  19] loss 4.223  val MAE 2.178  176 s
+[epoch  20] loss 4.231  val MAE 2.291  175 s
+[eval] test       n= 180 MAE 3.46 RMSE 7.39 bias +1.70 R2 0.798 | 256px-protocol L1 3.39 | 35 ms/tile
+[eval] test_space n=1320 MAE 1.82 RMSE 4.44 bias -0.10 R2 0.916 | 256px-protocol L1 2.22 | 35 ms/tile
+[eval] test_time  n=1260 MAE 3.16 RMSE 6.82 bias +1.49 R2 0.809 | 256px-protocol L1 3.29 | 35 ms/tile
+[done] /home/pragya.singhal.pg26/physiheat-runs/freiburg-C4-s0-noshadow

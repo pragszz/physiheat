@@ -1,0 +1,40 @@
+torch 2.13.0+cu130 cuda True NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 1g.24gb
+[job] C2 seed 1 labels /scratch/pragya.singhal.pg26/physiheat/outputs/solweig_freiburg -> run /home/pragya.singhal.pg26/physiheat-runs/freiburg-C2-s1-20261204-083851
+[setup] domain freiburg, device cuda, model physiheat, target tmrt, seed 1
+[data] 9240 train / 180 val maps
+[model] physiheat: 2.00 M parameters, land-cover channels [1, 5, 6, 7]
+[epoch   1] loss 14.082  val MAE 3.057  153 s
+  saved /home/pragya.singhal.pg26/physiheat-runs/freiburg-C2-s1-20261204-083851/best.pt (val MAE 3.057)
+[epoch   2] loss 3.401  val MAE 2.640  153 s
+  saved /home/pragya.singhal.pg26/physiheat-runs/freiburg-C2-s1-20261204-083851/best.pt (val MAE 2.640)
+[epoch   3] loss 2.816  val MAE 2.242  153 s
+  saved /home/pragya.singhal.pg26/physiheat-runs/freiburg-C2-s1-20261204-083851/best.pt (val MAE 2.242)
+[epoch   4] loss 2.457  val MAE 1.916  154 s
+  saved /home/pragya.singhal.pg26/physiheat-runs/freiburg-C2-s1-20261204-083851/best.pt (val MAE 1.916)
+[epoch   5] loss 2.242  val MAE 2.200  153 s
+[epoch   6] loss 2.056  val MAE 1.673  154 s
+  saved /home/pragya.singhal.pg26/physiheat-runs/freiburg-C2-s1-20261204-083851/best.pt (val MAE 1.673)
+[epoch   7] loss 1.933  val MAE 1.661  154 s
+  saved /home/pragya.singhal.pg26/physiheat-runs/freiburg-C2-s1-20261204-083851/best.pt (val MAE 1.661)
+[epoch   8] loss 1.835  val MAE 1.683  154 s
+[epoch   9] loss 1.736  val MAE 1.732  154 s
+[epoch  10] loss 1.687  val MAE 1.574  154 s
+  saved /home/pragya.singhal.pg26/physiheat-runs/freiburg-C2-s1-20261204-083851/best.pt (val MAE 1.574)
+[epoch  11] loss 1.615  val MAE 1.367  154 s
+  saved /home/pragya.singhal.pg26/physiheat-runs/freiburg-C2-s1-20261204-083851/best.pt (val MAE 1.367)
+[epoch  12] loss 1.551  val MAE 1.362  153 s
+  saved /home/pragya.singhal.pg26/physiheat-runs/freiburg-C2-s1-20261204-083851/best.pt (val MAE 1.362)
+[epoch  13] loss 1.508  val MAE 1.348  154 s
+  saved /home/pragya.singhal.pg26/physiheat-runs/freiburg-C2-s1-20261204-083851/best.pt (val MAE 1.348)
+[epoch  14] loss 1.457  val MAE 1.476  154 s
+[epoch  15] loss 1.427  val MAE 1.361  154 s
+[epoch  16] loss 1.391  val MAE 1.592  154 s
+[epoch  17] loss 1.379  val MAE 1.375  153 s
+[epoch  18] loss 1.355  val MAE 1.289  154 s
+  saved /home/pragya.singhal.pg26/physiheat-runs/freiburg-C2-s1-20261204-083851/best.pt (val MAE 1.289)
+[epoch  19] loss 1.327  val MAE 1.359  154 s
+[epoch  20] loss 1.293  val MAE 1.339  154 s
+[eval] test       n= 180 MAE 2.65 RMSE 6.08 bias +0.35 R2 0.863 | 256px-protocol L1 3.47 | 31 ms/tile
+[eval] test_space n=1320 MAE 1.48 RMSE 3.85 bias -0.26 R2 0.936 | 256px-protocol L1 2.26 | 31 ms/tile
+[eval] test_time  n=1260 MAE 2.46 RMSE 5.73 bias +0.25 R2 0.865 | 256px-protocol L1 3.22 | 31 ms/tile
+[done] /home/pragya.singhal.pg26/physiheat-runs/freiburg-C2-s1-20261204-083851

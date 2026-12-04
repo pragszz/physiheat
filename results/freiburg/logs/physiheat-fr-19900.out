@@ -1,0 +1,24 @@
+torch 2.13.0+cu130 cuda True NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 1g.24gb
+[job] C0 seed 1 labels /scratch/pragya.singhal.pg26/physiheat/outputs/solweig_freiburg -> run /home/pragya.singhal.pg26/physiheat-runs/freiburg-C0-s1-20261203-222256
+[setup] domain freiburg, device cuda, model schrodi, target tmrt, seed 1
+[data] 9240 train / 180 val maps
+[model] schrodi: 3.29 M parameters
+[epoch   1] loss 5.658  val MAE 5.749  109 s
+  saved /home/pragya.singhal.pg26/physiheat-runs/freiburg-C0-s1-20261203-222256/best.pt (val MAE 5.749)
+[epoch   2] loss 4.282  val MAE 4.417  99 s
+  saved /home/pragya.singhal.pg26/physiheat-runs/freiburg-C0-s1-20261203-222256/best.pt (val MAE 4.417)
+[epoch   3] loss 3.688  val MAE 2.760  99 s
+  saved /home/pragya.singhal.pg26/physiheat-runs/freiburg-C0-s1-20261203-222256/best.pt (val MAE 2.760)
+[epoch   4] loss 3.397  val MAE 3.388  99 s
+[epoch   5] loss 3.144  val MAE 3.035  99 s
+[epoch   6] loss 3.027  val MAE 2.661  99 s
+  saved /home/pragya.singhal.pg26/physiheat-runs/freiburg-C0-s1-20261203-222256/best.pt (val MAE 2.661)
+[epoch   7] loss 2.768  val MAE 2.941  99 s
+[epoch   8] loss 2.758  val MAE 2.777  100 s
+[epoch   9] loss 2.622  val MAE 2.456  99 s
+  saved /home/pragya.singhal.pg26/physiheat-runs/freiburg-C0-s1-20261203-222256/best.pt (val MAE 2.456)
+[epoch  10] loss 2.490  val MAE 3.177  99 s
+[eval] test       n= 180 MAE 4.17 RMSE 6.74 bias -0.81 R2 0.831 | 256px-protocol L1 4.73 | 12 ms/tile
+[eval] test_space n=1320 MAE 2.31 RMSE 4.78 bias +0.02 R2 0.902 | 256px-protocol L1 2.66 | 12 ms/tile
+[eval] test_time  n=1260 MAE 3.84 RMSE 6.34 bias -0.75 R2 0.835 | 256px-protocol L1 4.41 | 12 ms/tile
+[done] /home/pragya.singhal.pg26/physiheat-runs/freiburg-C0-s1-20261203-222256

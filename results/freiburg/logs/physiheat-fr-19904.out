@@ -1,0 +1,36 @@
+torch 2.13.0+cu130 cuda True NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 1g.24gb
+[job] C0 seed 0 labels /scratch/pragya.singhal.pg26/physiheat/outputs/solweig_freiburg -> run /home/pragya.singhal.pg26/physiheat-runs/freiburg-C0-s0-bs16-ep20
+[setup] domain freiburg, device cuda, model schrodi, target tmrt, seed 0
+[data] 9240 train / 180 val maps
+[model] schrodi: 3.29 M parameters
+[epoch   1] loss 5.834  val MAE 3.894  106 s
+  saved /home/pragya.singhal.pg26/physiheat-runs/freiburg-C0-s0-bs16-ep20/best.pt (val MAE 3.894)
+[epoch   2] loss 4.439  val MAE 4.321  105 s
+[epoch   3] loss 3.648  val MAE 2.880  105 s
+  saved /home/pragya.singhal.pg26/physiheat-runs/freiburg-C0-s0-bs16-ep20/best.pt (val MAE 2.880)
+[epoch   4] loss 3.186  val MAE 2.565  105 s
+  saved /home/pragya.singhal.pg26/physiheat-runs/freiburg-C0-s0-bs16-ep20/best.pt (val MAE 2.565)
+[epoch   5] loss 3.053  val MAE 2.560  105 s
+  saved /home/pragya.singhal.pg26/physiheat-runs/freiburg-C0-s0-bs16-ep20/best.pt (val MAE 2.560)
+[epoch   6] loss 2.755  val MAE 2.255  105 s
+  saved /home/pragya.singhal.pg26/physiheat-runs/freiburg-C0-s0-bs16-ep20/best.pt (val MAE 2.255)
+[epoch   7] loss 2.574  val MAE 2.705  105 s
+[epoch   8] loss 2.457  val MAE 2.269  105 s
+[epoch   9] loss 2.268  val MAE 2.373  105 s
+[epoch  10] loss 2.185  val MAE 2.032  105 s
+  saved /home/pragya.singhal.pg26/physiheat-runs/freiburg-C0-s0-bs16-ep20/best.pt (val MAE 2.032)
+[epoch  11] loss 2.127  val MAE 2.315  105 s
+[epoch  12] loss 2.003  val MAE 2.586  105 s
+[epoch  13] loss 1.981  val MAE 2.049  105 s
+[epoch  14] loss 1.932  val MAE 2.225  106 s
+[epoch  15] loss 1.866  val MAE 2.033  106 s
+[epoch  16] loss 1.814  val MAE 1.874  105 s
+  saved /home/pragya.singhal.pg26/physiheat-runs/freiburg-C0-s0-bs16-ep20/best.pt (val MAE 1.874)
+[epoch  17] loss 1.797  val MAE 2.159  106 s
+[epoch  18] loss 1.744  val MAE 1.941  105 s
+[epoch  19] loss 1.710  val MAE 2.088  106 s
+[epoch  20] loss 1.699  val MAE 2.047  106 s
+[eval] test       n= 180 MAE 3.29 RMSE 6.47 bias -0.71 R2 0.845 | 256px-protocol L1 3.94 | 12 ms/tile
+[eval] test_space n=1320 MAE 2.13 RMSE 4.58 bias -1.08 R2 0.910 | 256px-protocol L1 2.70 | 12 ms/tile
+[eval] test_time  n=1260 MAE 3.16 RMSE 6.14 bias -0.85 R2 0.845 | 256px-protocol L1 3.80 | 12 ms/tile
+[done] /home/pragya.singhal.pg26/physiheat-runs/freiburg-C0-s0-bs16-ep20
